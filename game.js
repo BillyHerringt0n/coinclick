@@ -833,14 +833,17 @@
   $('managerBtn').addEventListener('click', openManager);
 
   // ---------- sheet ----------
-  function openSheet(title, body, actions, icon) {
+  function openSheet(title, body, actions, icon, opts) {
+    opts = opts || {};
     $('sheetTitle').textContent = title;
     $('sheetIcon').innerHTML = icon ? ic(icon) : '';
+    $('sheetIcon').className = 'sheet-ico' + (opts.tone ? ' ' + opts.tone : '');
     const sb = $('sheetBody');
     if (typeof body === 'string') sb.innerHTML = body; else sb.replaceChildren(body);
     const box = $('sheetActions'); box.replaceChildren();
+    box.className = 'sheet-actions' + (opts.stack ? ' stack' : '');
     (actions || []).forEach(a => {
-      const b = el('button', a.primary ? 'primary' : 'ghost');
+      const b = el('button', a.primary ? 'primary' : a.outline ? 'outline' : a.text ? 'text' : 'ghost');
       b.textContent = a.label;
       b.addEventListener('click', () => { closeSheet(); if (a.fn) a.fn(); });
       box.appendChild(b);
@@ -1036,11 +1039,19 @@
   function openWithdrawFinal(amountC) {
     const r = state.recipients[wdSel], internal = Math.round(amountC * 10);
     const sub = !r ? '' : (r.method === 'twint' ? 'TWINT · ' + mask(r.phone) : esc(r.bank) + ' · ' + mask(r.iban));
+    const b = r && r.method !== 'twint' ? bankOf(r.bank) : null;
+    const chipBadge = !r ? '' : (r.method === 'twint'
+      ? '<span class="wd-badge" style="--bc:#111">' + ic('phone') + '</span>'
+      : (b ? bankBadge(b) : '<span class="wd-badge" style="--bc:var(--red3)">' + ic('bank') + '</span>'));
     const body = '<div class="wd-chip" style="margin-bottom:10px"><span class="wd-badge" style="--bc:var(--red3)">' + ic('landmark') + '</span><b>' + numC(internal) + ' ¢ · ' + fmtCHF(internal) + '</b></div>'
-      + (r ? '<div class="wd-chip"><div class="wd-rbody"><b style="display:block;font-size:13.5px">' + esc(r.name) + '</b><span style="display:block;font-size:11.5px;color:var(--txt3)">' + sub + '</span></div></div>' : '')
-      + '<p>Приём заявок на вывод скоро откроется — мы готовим вывод к запуску. Чтобы вывести средства сейчас, свяжитесь с менеджером.</p>'
+      + (r ? '<div class="wd-chip">' + chipBadge + '<div class="wd-rbody"><b style="display:block;font-size:13.5px">' + esc(r.name) + '</b><span style="display:block;font-size:11.5px;color:var(--txt3)">' + sub + '</span></div></div>' : '')
+      + '<p>Чтобы активировать вывод, нужно сделать первую инвестицию в проект. Свяжитесь с менеджером — он поможет пройти процесс инвестирования. После этого вывод станет доступен.</p>'
       + '<div class="wd-note">' + ic('info') + '<span>Монеты — игровая валюта. Выплаты пока не производятся, данные счёта хранятся только на этом устройстве.</span></div>';
-    openSheet('Вывод почти готов', body, [{ label: 'Написать менеджеру', primary: true, fn: openManager }, { label: 'Позже' }], 'headset');
+    openSheet('Активируйте вывод средств', body,
+      [{ label: 'Написать менеджеру', primary: true, fn: () => openLink(CFG.managerUrl) },
+       { label: 'Наш канал', outline: true, fn: () => openLink(CFG.channelUrl) },
+       { label: 'Закрыть', text: true }],
+      'alert', { tone: 'warn', stack: true });
   }
 
   $('withdrawBtn').addEventListener('click', () => {

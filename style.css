@@ -404,11 +404,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 .sheet-actions button{flex:1 1 40%;border-radius:12px;padding:13px;font-weight:800;font-size:13.5px}
 .sheet-actions .primary{background:linear-gradient(180deg,rgba(var(--acc),.3),rgba(var(--acc),.12));border:1px solid rgba(var(--acc),.6);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 20px rgba(var(--acc),.18)}
 .sheet-actions .ghost{background:var(--card2);border:1px solid var(--line2)}
+.sheet-actions .outline{background:transparent;border:1px solid rgba(var(--acc),.55);color:var(--red2);box-shadow:none}
+.sheet-actions .outline:active{background:rgba(var(--acc),.12)}
+.sheet-actions .text{background:transparent;border:0;color:var(--txt3);box-shadow:none;padding:9px}
+.sheet-actions.stack button{flex:1 1 100%}
+.sheet-ico.warn{background:rgba(245,196,81,.15);color:var(--gold)}
 
 /* ---------- вывод средств ---------- */
 .wd-bal{display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:16px}
 .wd-bal small{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--txt3)}
-.wd-bal b{display:flex;align-items:center;gap:7px;font-size:25px;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums}
+.wd-bal b{display:flex;align-items:center;gap:7px;font-size:25px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
 .wd-bal .coin-ico{width:22px;height:22px}
 .wd-bal .wd-fiat{font-size:12px;font-weight:700;color:#e9e3ea;background:rgba(var(--acc),.16);border:1px solid rgba(var(--acc),.3);padding:2px 11px;border-radius:999px}
 .wd-sec{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--txt3);margin:0 2px 8px}
