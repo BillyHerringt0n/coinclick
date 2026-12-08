@@ -275,6 +275,7 @@
   // ---------- рендер ----------
   function renderPlay() {
     $('balanceMain').textContent = fmtInt(state.coins);
+    document.querySelectorAll('.js-bal').forEach(el => { el.textContent = num(state.coins); });
     $('balanceFiat').textContent = (state.coins * CHF_PER_COIN).toFixed(2) + ' CHF';
     $('statPerTap').textContent = '+' + num(perTap());
     $('statPerHour').textContent = num(perHour());
@@ -329,16 +330,17 @@
       const row = document.createElement('div');
       row.className = 'up-row' + (locked ? ' locked' : '');
       row.innerHTML = `<div class="up-ico">${u.icon}</div>
-        <div class="up-body"><strong>${u.name} <span style="color:var(--txt3);font-weight:600;font-size:11px">ур. ${level}</span></strong>
-        <span>${locked ? 'откроется на уровне ' + u.unlockLvl : u.desc}</span></div>`;
+        <div class="up-body"><strong>${u.name}<span class="lvl-pill">ур. ${level}</span></strong>
+        <span class="desc">${locked ? 'откроется на уровне ' + u.unlockLvl : u.desc}</span></div>`;
       const b = document.createElement('button');
       b.className = 'up-buy';
       if (locked) { b.textContent = '🔒'; b.disabled = true; }
       else {
         b.innerHTML = `<span class="price-coin"></span>${num(cost)}`;
-        if (state.coins < cost) b.disabled = true;
+        if (state.coins < cost) b.disabled = true; else b.classList.add('can');
         b.addEventListener('click', () => {
           if (state.coins < cost) return toast('Недостаточно монет');
+          haptic('buy');
           state.coins -= cost; state.upgrades[u.id] = level + 1; u.apply(state);
           save(); renderFinance(); renderPlay(); tickSound(640);
         });
@@ -358,17 +360,18 @@
       const cost = bizCost(b);
       const row = document.createElement('div');
       row.className = 'up-row' + (locked ? ' locked' : '');
-      row.innerHTML = `<div class="up-ico" style="background:rgba(245,196,81,.12)">${b.icon}</div>
-        <div class="up-body"><strong>${b.name} <span style="color:var(--txt3);font-weight:600;font-size:11px">ур. ${level}</span></strong>
-        <span>${locked ? 'откроется на уровне ' + b.unlockLvl : '+' + num(b.perHour * prestigeFactor() * invIncome()) + ' ¢/час за уровень'}</span></div>`;
+      row.innerHTML = `<div class="up-ico gold">${b.icon}</div>
+        <div class="up-body"><strong>${b.name}<span class="lvl-pill">ур. ${level}</span></strong>
+        <span class="desc">${locked ? 'откроется на уровне ' + b.unlockLvl : '+' + num(b.perHour * prestigeFactor() * invIncome()) + ' ¢/час за уровень'}</span></div>`;
       const buy = document.createElement('button');
       buy.className = 'up-buy';
       if (locked) { buy.textContent = '🔒'; buy.disabled = true; }
       else {
         buy.innerHTML = `<span class="price-coin"></span>${num(cost)}`;
-        if (state.coins < cost) buy.disabled = true;
+        if (state.coins < cost) buy.disabled = true; else buy.classList.add('can');
         buy.addEventListener('click', () => {
           if (state.coins < cost) return toast('Недостаточно монет');
+          haptic('buy');
           state.coins -= cost; state.businesses[b.id] = level + 1;
           save(); renderFinance(); renderPlay(); tickSound(700);
         });
@@ -391,17 +394,18 @@
       const cost = invCost(inv);
       const row = document.createElement('div');
       row.className = 'up-row' + (locked ? ' locked' : '');
-      row.innerHTML = `<div class="up-ico">◉</div>
-        <div class="up-body"><strong>${inv.name} <span style="color:var(--txt3);font-weight:600;font-size:11px">ур. ${level}</span></strong>
-        <span>${locked ? 'откроется на уровне ' + inv.unlockLvl : inv.desc}</span></div>`;
+      row.innerHTML = `<div class="up-ico green">${inv.id === 'inv1' ? '📊' : '🔥'}</div>
+        <div class="up-body"><strong>${inv.name}<span class="lvl-pill">ур. ${level}</span></strong>
+        <span class="desc">${locked ? 'откроется на уровне ' + inv.unlockLvl : inv.desc}</span></div>`;
       const b = document.createElement('button');
       b.className = 'up-buy';
       if (locked) { b.textContent = '🔒'; b.disabled = true; }
       else {
         b.innerHTML = `<span class="price-coin"></span>${num(cost)}`;
-        if (state.coins < cost) b.disabled = true;
+        if (state.coins < cost) b.disabled = true; else b.classList.add('can');
         b.addEventListener('click', () => {
           if (state.coins < cost) return toast('Недостаточно монет');
+          haptic('buy');
           state.coins -= cost; state.investments[inv.id] = level + 1;
           save(); renderFinance(); renderPlay(); tickSound(620);
         });
@@ -427,7 +431,7 @@
     for (let i = 0; i < 7; i++) {
       const cell = document.createElement('div');
       cell.className = 'daily-cell' + (i < state.dailyDay ? ' done' : i === state.dailyDay && canClaim ? ' today' : '');
-      cell.textContent = '+' + DAILY[i];
+      cell.innerHTML = `<small>${i < state.dailyDay ? '✓' : 'Д' + (i + 1)}</small><b>+${DAILY[i]}</b>`;
       grid.appendChild(cell);
     }
     const db = $('dailyBtn');
@@ -438,10 +442,10 @@
     for (const t of state.tasks) {
       const row = document.createElement('div');
       row.className = 'up-row' + (t.done ? ' locked' : '');
-      row.innerHTML = `<div class="up-ico" style="background:rgba(245,196,81,.12)">✓</div>
-        <div class="up-body"><strong>${t.name}</strong><span>награда +${fmtInt(t.reward)} ¢</span></div>`;
+      row.innerHTML = `<div class="up-ico gold">${t.done ? '✅' : '🎯'}</div>
+        <div class="up-body"><strong>${t.name}</strong><span class="desc">награда +${fmtInt(t.reward)} ¢</span></div>`;
       const b = document.createElement('button');
-      b.className = 'up-buy' + (t.done ? ' owned' : '');
+      b.className = 'up-buy' + (t.done ? ' owned' : ' can');
       b.textContent = t.done ? 'Готово' : 'Открыть';
       if (!t.done) b.addEventListener('click', () => {
         t.done = true; state.coins += t.reward; state.totalEarned += t.reward; state.runEarned += t.reward;
@@ -494,9 +498,10 @@
       } else {
         btn.className = 'skin-btn buy';
         btn.innerHTML = `<span class="price-coin"></span>${num(item.price)}`;
-        if (state.coins < item.price) btn.disabled = true;
+        if (state.coins < item.price) btn.disabled = true; else btn.classList.add('can');
         btn.addEventListener('click', () => {
           if (state.coins < item.price) return;
+          haptic('buy');
           state.coins -= item.price; state.owned.push(item.id); state.equipped[shopCat] = item.id;
           save(); renderShop(); renderPlay(); toast(item.name + ' куплено');
         });
@@ -506,7 +511,8 @@
   }
 
   function renderProfile() {
-    $('profileLevel').textContent = 'Уровень ' + playerLevel();
+    $('profileLevel').textContent = 'Уровень ' + playerLevel() + ' · ' + Math.round(levelProgress() * 100) + '% до следующего';
+    $('pLevelFill').style.width = Math.round(levelProgress() * 100) + '%';
     $('pTotal').textContent = num(state.totalEarned);
     $('pTaps').textContent = fmtInt(state.taps);
     $('pHour').textContent = num(perHour()) + ' ¢';

@@ -74,7 +74,7 @@
 
     <!-- ================= FINANCE ================= -->
     <section class="screen" id="screen-finance" data-screen="finance">
-      <h1 class="screen-title">Финансы</h1>
+      <div class="screen-head"><div><h1 class="screen-title">Финансы</h1><div class="screen-sub">Улучшения, бизнесы и престиж</div></div><div class="bal-chip"><span class="coin-ico sm">¢</span><span class="js-bal">0</span></div></div>
       <div class="subtabs" id="finSubtabs">
         <button class="subtab active" data-sub="tap">Улучшения</button>
         <button class="subtab" data-sub="portfolio">Портфель</button>
@@ -118,24 +118,23 @@
 
     <!-- ================= BONUS ================= -->
     <section class="screen" id="screen-bonus" data-screen="bonus">
-      <h1 class="screen-title">Бонусы</h1>
+      <div class="screen-head"><div><h1 class="screen-title">Бонусы</h1><div class="screen-sub">Заходи каждый день и зови друзей</div></div><div class="bal-chip"><span class="coin-ico sm">¢</span><span class="js-bal">0</span></div></div>
       <div class="daily-card">
         <div class="daily-head"><span>Ежедневный вход</span><b id="dailyStatus">Стрик 0</b></div>
         <div class="daily-grid" id="dailyGrid"></div>
         <button class="primary-btn" id="dailyBtn">Забрать награду</button>
       </div>
       <div class="ref-card">
-        <div class="ref-people"><span class="ref-count" id="refCount">0</span><span>приглашённых</span></div>
+        <div class="ref-top"><div class="ref-ico">👥</div><div class="ref-text"><strong>Приглашай друзей</strong><span>+5 000 ¢ за друга и 10% его дохода</span></div><div class="ref-people"><span class="ref-count" id="refCount">0</span><span>друзей</span></div></div>
         <div class="ref-actions"><button class="ghost-btn" id="refInvite">Пригласить</button><button class="ghost-btn" id="refCopy">Скопировать</button></div>
-        <p class="ref-hint">+5 000 ¢ за друга и 10% его дохода</p>
       </div>
-      <h2 class="section-h">Задания на день</h2>
+      <h2 class="section-h">Задания</h2>
       <div class="list" id="taskList"></div>
     </section>
 
     <!-- ================= SHOP ================= -->
     <section class="screen" id="screen-shop" data-screen="shop">
-      <h1 class="screen-title">Магазин</h1>
+      <div class="screen-head"><div><h1 class="screen-title">Магазин</h1><div class="screen-sub">Скины для кнопки, монет и интерфейса</div></div><div class="bal-chip"><span class="coin-ico sm">¢</span><span class="js-bal">0</span></div></div>
       <div class="subtabs shop-tabs" id="shopTabs">
         <button class="subtab active" data-cat="coins">Монеты</button>
         <button class="subtab" data-cat="button">Кнопка</button>
@@ -147,10 +146,11 @@
 
     <!-- ================= PROFILE ================= -->
     <section class="screen" id="screen-profile" data-screen="profile">
-      <h1 class="screen-title">Профиль</h1>
+      <div class="screen-head"><div><h1 class="screen-title">Профиль</h1><div class="screen-sub">Статистика и настройки</div></div></div>
       <div class="profile-card">
         <div class="profile-avatar">C</div>
-        <div class="profile-meta"><strong id="profileName">Игрок</strong><span id="profileLevel">Уровень 1</span></div>
+        <div class="profile-meta"><strong id="profileName">Игрок</strong><span id="profileLevel">Уровень 1</span>
+          <div class="level-track"><div class="level-fill" id="pLevelFill"></div></div></div>
       </div>
       <div class="stat-grid">
         <div><small>Всего заработано</small><b id="pTotal">0</b></div>
@@ -159,9 +159,9 @@
         <div><small>Скины</small><b id="pSkins">0</b></div>
       </div>
       <div class="list settings-list">
-        <button class="row-btn" id="langBtn"><span>Язык</span><span id="langLabel">Русский</span></button>
-        <button class="row-btn" id="soundBtn"><span>Звук</span><span id="soundLabel">Вкл</span></button>
-        <button class="row-btn" id="resetBtn"><span>Сбросить прогресс</span><span class="muted">очистить</span></button>
+        <button class="row-btn" id="langBtn"><span class="row-ico">🌐</span><span class="row-label">Язык</span><span class="row-val" id="langLabel">Русский</span><span class="chev">›</span></button>
+        <button class="row-btn" id="soundBtn"><span class="row-ico">🔊</span><span class="row-label">Звук</span><span class="row-val" id="soundLabel">Вкл</span><span class="chev">›</span></button>
+        <button class="row-btn danger" id="resetBtn"><span class="row-ico">⟲</span><span class="row-label">Сбросить прогресс</span><span class="chev">›</span></button>
       </div>
       <p class="disclaimer">Демонстрационный прототип. Не финансовая игра, выплат нет.</p>
     </section>
