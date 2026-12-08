@@ -77,7 +77,6 @@
   load();
   let screen = 'play', finSub = 'tap', shopCat = 'coins';
   let toastTimer, rainTimer, lastTick = Date.now(), dirty = false;
-  let holdTimer = null, holdCount = 0;
 
   // ---------- сохранение ----------
   function load() {
@@ -214,11 +213,11 @@
   }
 
   // ---------- эффекты ----------
-  function spawnTapFx(crit) {
+  function spawnTapFx(crit, gain) {
     const p = $('particles');
     const txt = document.createElement('span');
-    txt.className = 'p-fx';
-    txt.textContent = (crit ? 'КРИТ +' : '+') + num(Math.round(perTap() * (crit ? 7 : 1)));
+    txt.className = 'p-fx' + (crit ? ' crit' : '');
+    txt.textContent = (crit ? 'КРИТ +' : '+') + num(Math.max(1, Math.round(gain)));
     txt.style.setProperty('--dx', (Math.random() * 90 - 45) + 'px');
     txt.style.setProperty('--dy', (-70 - Math.random() * 40) + 'px');
     txt.style.left = (50 + (Math.random() * 12 - 6)) + '%';
@@ -235,21 +234,23 @@
       setTimeout(() => c.remove(), 850);
     }
     const btn = $('tapBtn');
-    btn.style.transform = 'scale(.93)';
-    setTimeout(() => { btn.style.transform = ''; }, 90);
+    btn.classList.remove('pressed'); void btn.offsetWidth; btn.classList.add('pressed');
   }
   function goldenRain() {
     const rain = $('rain');
-    rain.innerHTML = '';
+    clearInterval(rainTimer);
     let i = 0;
     rainTimer = setInterval(() => {
-      if (i++ > 26) { clearInterval(rainTimer); rain.innerHTML = ''; return; }
+      if (i++ > 26) { clearInterval(rainTimer); return; }
       const c = document.createElement('span');
       c.className = 'r-coin';
-      c.style.left = (Math.random() * 94) + '%';
-      c.style.setProperty('--t', (0.9 + Math.random() * 0.9) + 's');
+      const t = 1.1 + Math.random() * 0.9;
+      c.style.left = (Math.random() * 96) + '%';
+      c.style.setProperty('--t', t + 's');
+      c.style.setProperty('--s', (0.7 + Math.random() * 0.6).toFixed(2));
+      c.addEventListener('animationend', () => c.remove());
       rain.appendChild(c);
-      setTimeout(() => c.remove(), 2000);
+      setTimeout(() => c.remove(), t * 1000 + 200);
     }, 70);
   }
 
@@ -259,21 +260,17 @@
     const gain = perTap() * (crit ? 7 : 1) * heatMult();
     state.coins += gain; state.totalEarned += gain; state.runEarned += gain; state.taps++;
     addHeat(8);
-    spawnTapFx(crit);
+    spawnTapFx(crit, gain);
     haptic(crit ? 'crit' : 'tap');
     tickSound(crit ? 760 : 480 + Math.random() * 60);
     dirty = true;
     renderPlay();
   }
   const tapBtn = $('tapBtn');
-  tapBtn.addEventListener('pointerdown', e => {
-    e.preventDefault();
-    doTap();
-    holdCount = 0;
-    clearInterval(holdTimer);
-    holdTimer = setInterval(() => { if (holdCount++ > 12) clearInterval(holdTimer); doTap(); }, 90);
-  });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => tapBtn.addEventListener(ev, () => clearInterval(holdTimer)));
+  // один тап = одно нажатие; удержание ничего не даёт
+  tapBtn.addEventListener('pointerdown', e => { e.preventDefault(); doTap(); });
+  tapBtn.addEventListener('contextmenu', e => e.preventDefault());
+  tapBtn.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); doTap(); } });
 
   // ---------- рендер ----------
   function renderPlay() {
@@ -285,6 +282,7 @@
     const heat = Math.round(state.heat);
     $('heatFill').style.width = heat + '%';
     $('heatFill').parentElement.classList.toggle('full', heat >= 100);
+    document.querySelector('.heat-wrap').classList.toggle('warm', heat > 0);
     $('heatMult').textContent = 'x' + heatMult().toFixed(1);
     $('heatMult').classList.toggle('hot', heat >= 100);
     $('heatCaption').textContent = heat >= 100 ? 'перегрев! множитель ×1.5' : heat > 0 ? 'нагрев ' + heat + '%' : 'кликай, чтобы разогреться';

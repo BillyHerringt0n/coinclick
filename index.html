@@ -33,13 +33,17 @@
     <!-- ================= PLAY ================= -->
     <section class="screen active" id="screen-play" data-screen="play">
       <div class="balance-line">
-        <div class="balance-main"><span class="coin-ico">¢</span><span id="balanceMain">0</span><em class="coin-unit">¢</em></div>
+        <div class="balance-label">Баланс</div>
+        <div class="balance-main"><span class="coin-ico">¢</span><span id="balanceMain">0</span></div>
         <div class="balance-fiat" id="balanceFiat">0.00 CHF</div>
       </div>
 
       <div class="stage">
         <div class="heat-wrap">
-          <div class="heat-head"><span class="heat-label">HEAT</span><span class="heat-mult" id="heatMult">x1.0</span></div>
+          <div class="heat-head">
+            <span class="heat-label"><span class="heat-flame">🔥</span>HEAT</span>
+            <span class="heat-mult" id="heatMult">x1.0</span>
+          </div>
           <div class="heat-track"><div class="heat-fill" id="heatFill"></div><div class="heat-glow" id="heatGlow"></div></div>
           <div class="heat-caption" id="heatCaption">кликай, чтобы разогреться</div>
         </div>
@@ -52,15 +56,12 @@
             <span class="btn-letter" id="btnLetter">C</span>
           </button>
           <div class="particles" id="particles" aria-hidden="true"></div>
-          <div class="rain" id="rain" aria-hidden="true"></div>
         </div>
 
         <div class="tap-stats">
-          <span><b id="statPerTap">+1</b> <small>за тап</small></span>
-          <span class="sep"></span>
-          <span><b id="statPerHour">0</b> <small>в час</small></span>
-          <span class="sep"></span>
-          <span><b id="statCrit">0%</b> <small>крит</small></span>
+          <div><b id="statPerTap">+1</b><small>за тап</small></div>
+          <div><b id="statPerHour">0</b><small>в час</small></div>
+          <div><b id="statCrit">0%</b><small>крит</small></div>
         </div>
       </div>
 
@@ -184,6 +185,7 @@
     <div id="sheetActions" class="sheet-actions"></div>
   </div>
 </div>
+<div class="rain" id="rain" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="game.js"></script>
 </body>
