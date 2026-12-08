@@ -9,7 +9,7 @@
   }, window.COINCLICK_CONFIG || {});
 
   // ---------- свежая версия ----------
-  const BUILD = '20261209g';
+  const BUILD = '20261209h';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
     .then(j => {
@@ -721,6 +721,7 @@
     if (!r.ok) throw new Error(path + ' ' + r.status);
     return r.json();
   }
+  async function checkSub() { return refApi('/api/sub'); }
   async function syncRefs(force) {
     if (!refOn() || refBusy || (!force && Date.now() - refLast < 15000)) return;
     refBusy = true; refLast = Date.now();
@@ -897,13 +898,28 @@
     openSheet('Канал CoinClick', body, actions, 'send');
   }
   
-  function openManager() {
-    if (!state.channelVisited) {
-      openSheet('Связь с менеджером', `<p>Сначала подпишись на канал <b>${esc(CFG.channelName)}</b> — после этого откроется чат с менеджером.</p>`,
-        [{ label: 'Подписаться на канал', primary: true, fn: () => subscribeThen(openManager) }, { label: 'Отмена' }], 'headset');
-    } else {
-      openLink(CFG.managerUrl);
+  let subBusy = false;
+  function managerGate() {
+    openSheet('Связь с менеджером', `<p>Сначала подпишись на канал <b>${esc(CFG.channelName)}</b> — после этого откроется чат с менеджером.</p>`,
+      [{ label: 'Открыть канал', primary: true, fn: () => openLink(CFG.channelUrl) },
+       { label: 'Я подписался', outline: true, fn: openManager },
+       { label: 'Отмена', text: true }], 'headset', { stack: true });
+  }
+  async function openManager() {
+    // если сервер подключён и мы внутри Telegram — реальная проверка членства в канале
+    if (refOn()) {
+      if (subBusy) return;
+      subBusy = true;
+      let ok = null;
+      try { ok = !!(await checkSub()).subscribed; }
+      catch (e) { console.warn('[sub]', e.message); ok = null; } // сервер недоступен → мягкий откат
+      finally { subBusy = false; }
+      if (ok === true) { state.channelVisited = true; save(); openLink(CFG.managerUrl); return; }
+      if (ok === false) { managerGate(); return; }
     }
+    // запасной путь: без сервера проверяем только флаг «нажал Подписаться»
+    if (!state.channelVisited) managerGate();
+    else openLink(CFG.managerUrl);
   }
   $('channelBtn').addEventListener('click', openChannel);
   $('channelRow').addEventListener('click', openChannel);

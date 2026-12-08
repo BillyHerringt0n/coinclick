@@ -9,6 +9,10 @@ ALLOWED_ORIGINS = "https://billyherringt0n.github.io,http://localhost:8765"
 REF_REWARD = "10000"      # пригласившему — за каждого нового друга
 WELCOME_BONUS = "5000"    # другу, который пришёл по ссылке
 AUTH_MAX_AGE = "86400"    # сколько секунд действует initData
+# id канала для проверки подписки. Бот должен быть АДМИНОМ канала.
+# Числовой id приватного канала вида -1001234567890 (узнать: переслать любой пост
+# канала боту @userinfobot, либо глянуть getUpdates). Пусто — проверка отключена.
+CHANNEL_ID = ""
 
 [[d1_databases]]
 binding = "DB"

@@ -109,6 +109,27 @@ async function me(env, { user, startParam }) {
   };
 }
 
+// Проверка подписки на канал через Bot API getChatMember.
+// Бот должен быть администратором канала, иначе Telegram вернёт ошибку.
+async function sub(env, userId) {
+  const chatId = env.CHANNEL_ID;
+  if (!chatId) return { subscribed: false, error: 'no_channel' };
+  let d;
+  try {
+    const api = `https://api.telegram.org/bot${env.BOT_TOKEN}/getChatMember?chat_id=${encodeURIComponent(chatId)}&user_id=${userId}`;
+    const r = await fetch(api);
+    d = await r.json();
+  } catch {
+    return { subscribed: false, error: 'tg_fetch' };
+  }
+  if (!d || !d.ok) return { subscribed: false, error: 'tg', desc: d && d.description };
+  const st = d.result && d.result.status;
+  const subscribed =
+    st === 'creator' || st === 'administrator' || st === 'member' ||
+    (st === 'restricted' && d.result.is_member === true);
+  return { subscribed };
+}
+
 async function claim(env, id) {
   const row = await env.DB.prepare('SELECT pending FROM users WHERE id = ?').bind(id).first();
   const amount = row ? row.pending : 0;
@@ -136,6 +157,7 @@ export default {
     try {
       if (url.pathname === '/api/me') return json(await me(env, auth), 200, headers);
       if (url.pathname === '/api/claim') return json(await claim(env, auth.user.id), 200, headers);
+      if (url.pathname === '/api/sub') return json(await sub(env, auth.user.id), 200, headers);
     } catch (e) {
       console.error(e);
       return json({ error: 'server' }, 500, headers);
