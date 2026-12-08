@@ -1,0 +1,30 @@
+# systemd-юнит для Node-процесса (API + бот).
+# Установка:
+#   sudo cp vps/coinclick.service /etc/systemd/system/coinclick.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now coinclick
+# Логи:  journalctl -u coinclick -f
+
+[Unit]
+Description=CoinClick VPS (API + Telegram bot)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=coinclick
+Group=coinclick
+WorkingDirectory=/opt/coinclick/vps
+EnvironmentFile=/opt/coinclick/vps/.env
+ExecStart=/usr/bin/node src/index.js
+Restart=always
+RestartSec=3
+
+# Немного изоляции
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/opt/coinclick/vps/data
+
+[Install]
+WantedBy=multi-user.target

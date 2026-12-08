@@ -1,0 +1,37 @@
+# CoinClick — конфиг Caddy. Авто-HTTPS на все домены (сертификаты Let's Encrypt сами).
+# Замени example.com на свои домены. Файлы кладутся в /var/www/* (см. README).
+#
+# Проверка:  caddy validate --config /etc/caddy/Caddyfile
+# Перезагрузка: systemctl reload caddy
+
+# --- Кликер (Telegram Mini App) + API + вебхук бота ---
+game.example.com {
+	encode zstd gzip
+	root * /var/www/coinclick
+
+	# /api/* и вебхук бота уходят на Node (слушает localhost:8787)
+	@backend path /api/* /bot*
+	handle @backend {
+		reverse_proxy 127.0.0.1:8787
+	}
+
+	handle {
+		file_server
+	}
+}
+
+# --- Лендинг (главный домен) ---
+example.com, www.example.com {
+	encode zstd gzip
+	root * /var/www/landing
+	try_files {path} {path}/ {path}.html /index.html
+	file_server
+}
+
+# --- Многостраничный сайт (пример на отдельном домене/поддомене) ---
+# site.example.com {
+# 	encode zstd gzip
+# 	root * /var/www/site
+# 	try_files {path} {path}/ {path}.html /index.html
+# 	file_server
+# }
