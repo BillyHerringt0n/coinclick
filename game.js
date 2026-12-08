@@ -9,10 +9,7 @@
   }, window.COINCLICK_CONFIG || {});
 
   // ---------- свежая версия ----------
-  // Telegram держит старый index.html в кэше, и тот грузит старые скрипты. При запуске сверяемся
-  // с version.json (без кэша) и, если вышла новая версия, один раз перезагружаемся с новым адресом.
-  // hash (tgWebAppData) и параметры Telegram сохраняются. Номер меняет tools/bump-version.mjs.
-  const BUILD = '20261209e';
+  const BUILD = '20261209f';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
     .then(j => {
@@ -27,16 +24,14 @@
     .catch(() => {});
 
   const SAVE_KEY = 'coinclick-save-v2';
-  const CHF_PER_COIN = 0.0001;      // CHF за 1 ¢ на экране (10.000 ¢ = 1 CHF); справочно, не деньги
-  const OFFLINE_CAP_H = 3;          // оффлайн-доход максимум за 3 часа
+  const CHF_PER_COIN = 0.0001;
+  const OFFLINE_CAP_H = 3;
   const WITHDRAW_MIN = 5000;
   const HEAT_DECAY_PER_S = 9;
-  // уровни: каждый следующий требует в 2 раза больше заработка (250 ¢, 750 ¢, 1.750 ¢ …)
   const LEVEL_BASE = 2000, LEVEL_GROWTH = 2;
-  // престиж: 1.000.000 ¢ за первый забег, дальше порог ×5 (до ~2 трлн ¢ на 10-м)
   const PRESTIGE_BASE = 1e7, PRESTIGE_GROW = 5;
   const BIZ_COST_MULT = 1.22;
-  const BIZ_MILESTONES = [25, 50, 100, 200]; // на каждом — доход бизнеса ×2
+  const BIZ_MILESTONES = [25, 50, 100, 200];
   const PRESTIGE_MAX = 10;
   const DAY = 864e5;
 
@@ -70,7 +65,6 @@
     { id: 'inv2', name: 'Сила Heat', icon: 'flame', desc: '+0,1 к множителю Heat', base: 2e5, mult: 2.5, unlockLvl: 9, max: 10 }
   ];
   const THEMES = {
-    // ui: фон, второй фон, карточка, карточка-2, линия, линия-2 — тема красит весь интерфейс, не только акцент
     red: { acc: '229,50,61', red: '#e5323d', red2: '#ff5a63', red3: '#c81f2b', red4: '#7a1d24', hi: '#ff7b83', lo: '#8e161e',
       ui: ['#0d0a0b', '#151012', '#1b1416', '#231a1d', '#2d2226', '#3a2c31'] },
     blue: { acc: '45,127,232', red: '#2d7fe8', red2: '#5aa3ff', red3: '#1c5fc0', red4: '#173e73', hi: '#8ec9ff', lo: '#0c3f80',
@@ -117,7 +111,6 @@
   };
   const ALL_SKINS = Object.values(SKINS).flat();
   const DAILY = [100, 200, 300, 500, 800, 1200, 2000];
-  // награда растёт вместе с экономикой: база + (день × 6 минут) дохода бизнесов
   const dailyReward = i => Math.round(DAILY[i] + perHour() * (i + 1) * 0.1);
   const PROMO = { COINCLICK: 1000, TAPTAP: 2500, HEAT: 1500 };
 
@@ -195,10 +188,8 @@
       else if (typeof d === 'object') { if (typeof v === 'object' && !Array.isArray(v)) s[k] = { ...d, ...v }; }
       else if (typeof d === typeof v) s[k] = (typeof v === 'number' && !Number.isFinite(v)) ? d : v;
     }
-    // миграция со старого формата заданий и скинов
     if (Array.isArray(raw.tasks)) raw.tasks.forEach(t => { if (t && t.done && t.id) s.taskDone[t.id] = true; });
     if ((raw.ver || 1) < 2) s.equipped.coins = 'c-gold';
-    // v3: «Хватка» стала множителем ×1,5 за уровень
     if ((raw.ver || 1) < 3) s.tapMult = Math.pow(1.5, s.upgrades.grip || 0);
     s.ver = 3;
     s.owned = Array.from(new Set([...freshState().owned, ...s.owned.filter(id => ALL_SKINS.some(x => x.id === id))]));
@@ -220,10 +211,8 @@
     if (n < 100 && n % 1 > 0.05) return trimZ(n.toFixed(1));
     return String(Math.floor(n));
   };
-  // числа как на референсе: точка — разряды, запятая — дробь (1.630.022.662,32)
   const group = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const fmtInt = n => group(String(Math.floor(Number(n) || 0)));
-  // 1 внутренняя единица = 0,1 ¢ на экране: тап даёт +0,1, баланс показывается с копейками
   const UNIT = 0.1;
   const ruDec = (v, d, min = 0) => {
     const [i, f = ''] = (Math.floor(v * 10 ** d + 1e-6) / 10 ** d).toFixed(d).split('.');
@@ -231,7 +220,6 @@
     if (frac.length < min) frac = f.slice(0, min);
     return group(i) + (frac ? ',' + frac : '');
   };
-  // курс: 10.000 ¢ = 1 CHF (1.630.022.662,32 ¢ → 163.002 CHF)
   const fmtCHF = n => {
     const v = (Number(n) || 0) * UNIT * CHF_PER_COIN;
     return (v >= 1000 ? fmtInt(v) : ruDec(v, 2, 2)) + ' CHF';
@@ -252,7 +240,7 @@
   const perHour = () => BUSINESSES.reduce((h, b) => h + bizHour(b), 0) * prestigeFactor() * invIncome();
   const perSecond = () => perHour() / 3600;
   const perTap = () => state.tapPower * state.tapMult * prestigeFactor() * invIncome() + perSecond() * state.sync * 0.01;
-  const levelNeed = l => LEVEL_BASE * (Math.pow(LEVEL_GROWTH, l - 1) - 1); // всего заработать для уровня l
+  const levelNeed = l => LEVEL_BASE * (Math.pow(LEVEL_GROWTH, l - 1) - 1);
   const playerLevel = () => 1 + Math.floor(Math.log(1 + state.totalEarned / LEVEL_BASE) / Math.log(LEVEL_GROWTH) + 1e-9);
   const levelBounds = () => { const l = playerLevel(); return [levelNeed(l), levelNeed(l + 1)]; };
   const levelProgress = () => { const [a, b] = levelBounds(); return Math.min(1, Math.max(0, (state.totalEarned - a) / (b - a))); };
@@ -303,9 +291,6 @@
       if (tg.onEvent) tg.onEvent('viewportChanged', fitScreen);
     } catch (_) {}
   }
-  // ---------- масштаб под экран ----------
-  // Интерфейс свёрстан под телефон 390×740. На любом экране он целиком
-  // масштабируется (--z → CSS zoom), а на низких дополнительно уплотняется (c1…c3).
   const DESIGN_W = 390, DESIGN_H = 740, Z_MIN = 0.88, Z_MAX = 1.15;
   let uiZ = 1;
   function fitScreen() {
@@ -318,7 +303,6 @@
     root.style.setProperty('--app-h', h + 'px');
     fitPlay();
   }
-  // главный экран уплотняется ступенями c1…c3, пока не влезет без прокрутки
   function fitPlay() {
     const root = document.documentElement, play = document.getElementById('screen-play');
     if (!play || !play.classList.contains('active')) return;
@@ -442,10 +426,9 @@
   // ---------- эффекты ----------
   function spawnTapFx(kind, gain, pt) {
     const p = $('particles');
-    // сумма всплывает в верхней части кнопки (не под пальцем): слева, если нажали справа, и наоборот
     const r = p.getBoundingClientRect();
     const side = pt ? (pt.x - r.left < r.width / 2 ? 1 : -1) : (Math.random() < 0.5 ? -1 : 1);
-    const cx = p.offsetWidth / 2, cy = p.offsetHeight / 2; // в единицах вёрстки, без учёта zoom
+    const cx = p.offsetWidth / 2, cy = p.offsetHeight / 2;
     const x = cx + side * (18 + Math.random() * 42), y = cy - 30 - Math.random() * 34;
     const txt = el('span', 'p-fx' + (kind ? ' ' + kind : ''));
     txt.textContent = (kind === 'crit' ? 'КРИТ +' : kind === 'double' ? '×2 +' : '+') + numC(gain);
@@ -455,7 +438,6 @@
     p.appendChild(txt);
     txt.addEventListener('animationend', () => txt.remove());
     setTimeout(() => txt.remove(), 1700);
-    // по умолчанию частиц нет — только купленные эффекты (искры, звёзды)
     const cls = effect === 'e-sparks' ? 'fx-spark' : effect === 'e-stars' ? 'fx-star' : '';
     const n = !cls ? 0 : kind === 'crit' ? 9 : kind === 'double' ? 6 : 4;
     for (let i = 0; i < n; i++) {
@@ -470,7 +452,6 @@
     const btn = $('tapBtn');
     btn.classList.remove('pressed'); void btn.offsetWidth; btn.classList.add('pressed');
   }
-  // золотой дождь идёт, пока Heat держится на максимуме дольше RAIN_AFTER секунд
   const RAIN_AFTER = 3, RAIN_HEAT = 95;
   let hotFor = 0, rainAcc = 0;
   let coinTpl = null;
@@ -502,7 +483,6 @@
   }
 
   // ---------- тап ----------
-  // защита от автокликера: засчитываем не больше 12 тапов за любую секунду
   const TAP_LIMIT = 12, tapTimes = [];
   function doTap(pt) {
     const now = performance.now();
@@ -511,7 +491,6 @@
     tapTimes.push(now);
     const crit = Math.random() < state.critChance;
     const dbl = !crit && Math.random() < comboChance();
-    // начисляем ровно то, что показываем: округление до 0,01 ¢ (0,1 внутр. ед.)
     const gain = Math.max(1, Math.round(perTap() * (crit ? 7 : dbl ? 2 : 1) * heatMult() * 10) / 10);
     earn(gain); state.taps++;
     if (crit) state.crits++;
@@ -522,7 +501,6 @@
     renderPlay();
   }
   const tapBtn = $('tapBtn');
-  // один тап = одно нажатие; удержание ничего не даёт
   tapBtn.addEventListener('pointerdown', e => { e.preventDefault(); doTap({ x: e.clientX, y: e.clientY }); });
   tapBtn.addEventListener('contextmenu', e => e.preventDefault());
   tapBtn.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); doTap(); } });
@@ -545,11 +523,9 @@
   function renderPlay() {
     const balTxt = fmtC(state.coins), balEl = $('balanceMain');
     balEl.textContent = balTxt;
-    // длинные суммы (миллиарды и больше) уменьшаем, чтобы влезали в экран
     balEl.parentElement.style.fontSize = Math.min(40, Math.floor(520 / (balTxt.length + 2.5))) + 'px';
     document.querySelectorAll('.js-bal').forEach(e => { e.textContent = numC(state.coins); });
     $('balanceFiat').textContent = fmtCHF(state.coins);
-    // «за тап» — базовая сила тапа от улучшений и бонусов; Heat, криты и комбо сюда не входят
     $('statPerTap').textContent = '+' + numC(Math.max(1, Math.round(perTap() * 10) / 10));
     $('statPerHour').textContent = numC(perHour());
     $('statCrit').textContent = Math.round(state.critChance * 100) + '%';
@@ -732,7 +708,8 @@
     state.promoUsed[code] = true; earn(PROMO[code]); input.value = ''; input.blur();
     save(); haptic('success'); renderPlay(); toast(`Промокод активирован: +${numC(PROMO[code])} ¢`);
   });
-  // ---------- рефералы: сервер проверяет подпись Telegram и засчитывает только новых игроков ----------
+
+  // ---------- рефералы ----------
   const API = String(CFG.apiUrl || '').replace(/\/+$/, '');
   const REF_DEF = 10000, WELCOME_DEF = 5000;
   const refOn = () => !!(API && inTG && tgUser);
@@ -796,7 +773,6 @@
   // ---------- рендер: магазин ----------
   function previewHTML(cat, item) {
     if (cat === 'coins') return `<div class="skin-preview fx coin-pv" style="color:${item.pal[4]}">${logoSvg()}</div>`;
-    // все превью в одном стиле: тёмный круг и светящийся знак цвета скина
     if (cat === 'button') {
       const col = item.bg === 'theme' ? THEMES[(SKINS.interface.find(x => x.id === state.equipped.interface) || SKINS.interface[0]).theme].red2 : BG[item.bg][2];
       return `<div class="skin-preview fx coin-pv btn-pv" style="color:${col}"><i class="pv-ring"></i>${logoSvg()}</div>`;
@@ -920,14 +896,13 @@
     actions.push({ label: 'Позже' });
     openSheet('Канал CoinClick', body, actions, 'send');
   }
+  
   function openManager() {
-    const body = `<p>Менеджер ответит на вопросы по игре, поможет с ошибками и обсудит сотрудничество.</p>
-      <p class="note">${ic('info')}<span>Монеты — игровая валюта. Менеджер не принимает оплату и не проводит выплаты.</span></p>`;
     if (!state.channelVisited) {
-      openSheet('Связь с менеджером', body + `<p class="gate">${ic('lock')}<span>Сначала подпишись на канал ${esc(CFG.channelName)} — после этого откроется чат с менеджером.</span></p>`,
+      openSheet('Связь с менеджером', `<p>Сначала подпишись на канал <b>${esc(CFG.channelName)}</b> — после этого откроется чат с менеджером.</p>`,
         [{ label: 'Подписаться на канал', primary: true, fn: () => subscribeThen(openManager) }, { label: 'Отмена' }], 'headset');
     } else {
-      openSheet('Связь с менеджером', body, [{ label: 'Написать менеджеру', primary: true, fn: () => openLink(CFG.managerUrl) }, { label: 'Отмена' }], 'headset');
+      openLink(CFG.managerUrl);
     }
   }
   $('channelBtn').addEventListener('click', openChannel);
@@ -969,12 +944,10 @@
     });
     openSheet('Уведомления', list, [{ label: 'Закрыть' }], 'bell');
   });
+  
   // ---------- вывод средств ----------
-  // ПРОТОТИП: имя и счёт получателя хранятся только в localStorage этого устройства
-  // и никуда не отправляются. Реальных выплат нет — финальный шаг ведёт к менеджеру.
   const MAX_RECIPIENTS = 3;
   let wdSel = -1, wdAmt = '';
-  // фирменные цвета + монограмма (стилизованный значок, не копия логотипа банка)
   const BANKS = [
     { name: 'Raiffeisen', badge: 'R', color: '#e30613' },
     { name: 'UBS', badge: 'UBS', color: '#e4002b' },
@@ -1145,10 +1118,11 @@
     const chipBadge = !r ? '' : (r.method === 'twint'
       ? '<span class="wd-badge" style="--bc:#111">' + ic('phone') + '</span>'
       : (b ? bankBadge(b) : '<span class="wd-badge" style="--bc:var(--red3)">' + ic('bank') + '</span>'));
+      
     const body = '<div class="wd-chip" style="margin-bottom:10px"><span class="wd-badge" style="--bc:var(--red3)">' + ic('landmark') + '</span><b>' + numC(internal) + ' ¢ · ' + fmtCHF(internal) + '</b></div>'
       + (r ? '<div class="wd-chip">' + chipBadge + '<div class="wd-rbody"><b style="display:block;font-size:13.5px">' + esc(r.name) + '</b><span style="display:block;font-size:11.5px;color:var(--txt3)">' + sub + '</span></div></div>' : '')
-      + '<p>Чтобы активировать вывод, нужно сделать первую инвестицию в проект. Свяжитесь с менеджером — он поможет пройти процесс инвестирования. После этого вывод станет доступен.</p>'
-      + '<div class="wd-note">' + ic('info') + '<span>Монеты — игровая валюта. Выплаты пока не производятся, данные счёта хранятся только на этом устройстве.</span></div>';
+      + '<p>Чтобы активировать вывод, нужно сделать первую инвестицию в проект. Свяжитесь с менеджером — он поможет пройти процесс инвестирования. После этого вывод станет доступен.</p>';
+      
     openSheet('Активируйте вывод средств', body,
       [{ label: 'Написать менеджеру', primary: true, fn: () => openLink(CFG.managerUrl) },
        { label: 'Наш канал', outline: true, fn: () => openLink(CFG.channelUrl) },
@@ -1193,7 +1167,6 @@
     passiveTick(false); trackDay(); checkAchievements(); render(false);
   }, 250);
   setInterval(save, 5000);
-  // Heat: плавное остывание каждый кадр, а кольцо и полоска мягко догоняют реальное значение
   let heatShown = state.heat, lastFrame = performance.now();
   (function heatFrame(now) {
     const dt = Math.min(0.1, (now - lastFrame) / 1000); lastFrame = now;
