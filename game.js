@@ -13,7 +13,7 @@
   const OFFLINE_CAP_H = 3;          // оффлайн-доход максимум за 3 часа
   const WITHDRAW_MIN = 5000;
   const HEAT_DECAY_PER_S = 9;
-  const LEVEL_BASE = 250;
+  const LEVEL_BASE = 5000;
   const PRESTIGE_NEED = 5_000_000;
   const PRESTIGE_MAX = 10;
   const DAY = 864e5;
@@ -26,16 +26,16 @@
 
   // ---------- данные ----------
   const UPGRADES = [
-    { id: 'tap', name: 'Сила тапа', icon: 'pointer', desc: '+0,1 к тапу за уровень', base: 20, mult: 1.35, unlockLvl: 1, apply: s => { s.tapPower += 1; } },
-    { id: 'crit', name: 'Критический удар', icon: 'zap', desc: '+2% шанса крита (×7 монет)', base: 120, mult: 1.55, unlockLvl: 2, max: 25, apply: s => { s.critChance += 0.02; } },
-    { id: 'multi', name: 'Комбо', icon: 'hand', desc: '+4% шанса двойного тапа', base: 400, mult: 1.6, unlockLvl: 4, max: 20, apply: s => { s.multitouch += 1; } },
-    { id: 'grip', name: 'Хватка', icon: 'dumbbell', desc: '+15% к силе тапа', base: 900, mult: 1.7, unlockLvl: 7, apply: s => { s.tapMult += 0.15; } }
+    { id: 'tap', name: 'Сила тапа', icon: 'pointer', desc: '+0,1 к тапу за уровень', base: 20, mult: 1.55, unlockLvl: 1, apply: s => { s.tapPower += 1; } },
+    { id: 'crit', name: 'Критический удар', icon: 'zap', desc: '+2% шанса крита (×7 монет)', base: 150, mult: 1.75, unlockLvl: 2, max: 25, apply: s => { s.critChance += 0.02; } },
+    { id: 'multi', name: 'Комбо', icon: 'hand', desc: '+4% шанса двойного тапа', base: 500, mult: 1.8, unlockLvl: 4, max: 20, apply: s => { s.multitouch += 1; } },
+    { id: 'grip', name: 'Хватка', icon: 'dumbbell', desc: '+15% к силе тапа', base: 1500, mult: 2.1, unlockLvl: 7, apply: s => { s.tapMult += 0.15; } }
   ];
   const BUSINESSES = [
-    { id: 'savings', name: 'Сберегательный счёт', icon: 'safe', perHour: 12, base: 1200, unlockLvl: 1 },
-    { id: 'deposit', name: 'Депозит', icon: 'card', perHour: 24, base: 4000, unlockLvl: 3 },
-    { id: 'fund', name: 'Инвестфонд', icon: 'trending', perHour: 60, base: 14000, unlockLvl: 5 },
-    { id: 'bank', name: 'Мини-банк', icon: 'landmark', perHour: 150, base: 48000, unlockLvl: 7 }
+    { id: 'savings', name: 'Сберегательный счёт', icon: 'safe', perHour: 2400, base: 1200, unlockLvl: 2 },
+    { id: 'deposit', name: 'Депозит', icon: 'card', perHour: 6000, base: 4000, unlockLvl: 4 },
+    { id: 'fund', name: 'Инвестфонд', icon: 'trending', perHour: 16800, base: 14000, unlockLvl: 6 },
+    { id: 'bank', name: 'Мини-банк', icon: 'landmark', perHour: 48000, base: 48000, unlockLvl: 8 }
   ];
   const INVESTMENTS = [
     { id: 'inv1', name: 'Глобальный бонус', icon: 'percent', desc: '+2% ко всему доходу', base: 5000, unlockLvl: 7 },
