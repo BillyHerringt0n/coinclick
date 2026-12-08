@@ -51,15 +51,20 @@
     { id: 'inv2', name: 'Сила Heat', icon: 'flame', desc: '+0,1 к множителю Heat', base: 2e5, mult: 2.5, unlockLvl: 9, max: 10 }
   ];
   const THEMES = {
-    red: { acc: '229,50,61', red: '#e5323d', red2: '#ff5a63', red3: '#c81f2b', red4: '#7a1d24', hi: '#ff7b83', lo: '#8e161e' },
-    blue: { acc: '45,127,232', red: '#2d7fe8', red2: '#5aa3ff', red3: '#1c5fc0', red4: '#173e73', hi: '#8ec9ff', lo: '#0c3f80' },
-    violet: { acc: '139,77,230', red: '#8b4de6', red2: '#b07bff', red3: '#6a30c4', red4: '#3f1d70', hi: '#cfa9ff', lo: '#3f1d70' }
+    // ui: фон, второй фон, карточка, карточка-2, линия, линия-2 — тема красит весь интерфейс, не только акцент
+    red: { acc: '229,50,61', red: '#e5323d', red2: '#ff5a63', red3: '#c81f2b', red4: '#7a1d24', hi: '#ff7b83', lo: '#8e161e',
+      ui: ['#0d0a0b', '#151012', '#1b1416', '#231a1d', '#2d2226', '#3a2c31'] },
+    blue: { acc: '45,127,232', red: '#2d7fe8', red2: '#5aa3ff', red3: '#1c5fc0', red4: '#173e73', hi: '#8ec9ff', lo: '#0c3f80',
+      ui: ['#080b12', '#0e1320', '#121a29', '#182234', '#212c42', '#2c3a55'] },
+    violet: { acc: '139,77,230', red: '#8b4de6', red2: '#b07bff', red3: '#6a30c4', red4: '#3f1d70', hi: '#cfa9ff', lo: '#3f1d70',
+      ui: ['#0b0912', '#120f1e', '#181428', '#201a34', '#2a2342', '#362d54'] }
   };
+  const UI_VARS = ['--bg', '--bg2', '--card', '--card2', '--line', '--line2'];
   const themeBtn = t => [`radial-gradient(circle at 34% 26%,${t.hi},${t.red} 46%,${t.lo} 100%)`, `rgba(${t.acc},.38)`];
   const BG = {
-    obsidian: ['radial-gradient(circle at 34% 26%,#5a5a6e,#23232c 55%,#101014 100%)', 'rgba(140,140,170,.22)'],
-    gold: ['radial-gradient(circle at 34% 26%,#ffe29a,#e8a920 48%,#8a5f00 100%)', 'rgba(245,196,81,.35)'],
-    azure: ['radial-gradient(circle at 34% 26%,#8ec9ff,#1d6fd1 48%,#0c3f80 100%)', 'rgba(45,127,232,.38)']
+    obsidian: ['radial-gradient(circle at 34% 26%,#5a5a6e,#23232c 55%,#101014 100%)', 'rgba(140,140,170,.22)', '#c9c9d6'],
+    gold: ['radial-gradient(circle at 34% 26%,#ffe29a,#e8a920 48%,#8a5f00 100%)', 'rgba(245,196,81,.35)', '#f5c451'],
+    azure: ['radial-gradient(circle at 34% 26%,#8ec9ff,#1d6fd1 48%,#0c3f80 100%)', 'rgba(45,127,232,.38)', '#5aa3ff']
   };
   const SKINS = {
     coins: [
@@ -359,6 +364,9 @@
     const th = THEMES[find('interface').theme];
     root.setProperty('--acc', th.acc); root.setProperty('--red', th.red); root.setProperty('--red2', th.red2);
     root.setProperty('--red3', th.red3); root.setProperty('--red4', th.red4);
+    UI_VARS.forEach((v, i) => root.setProperty(v, th.ui[i]));
+    const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = th.ui[0];
+    if (inTG) { try { tg.setHeaderColor && tg.setHeaderColor(th.ui[0]); tg.setBackgroundColor && tg.setBackgroundColor(th.ui[0]); } catch (_) {} }
     const c = find('coins').pal;
     root.setProperty('--coin-hi', c[0]); root.setProperty('--coin', c[1]); root.setProperty('--coin-lo', c[2]); root.setProperty('--coin-ink', c[3]); root.setProperty('--coin-sym', c[4]);
     const bs = find('button');
@@ -663,8 +671,15 @@
   // ---------- рендер: магазин ----------
   function previewHTML(cat, item) {
     if (cat === 'coins') return `<div class="skin-preview fx coin-pv" style="color:${item.pal[4]}">${logoSvg()}</div>`;
-    if (cat === 'button') return `<div class="skin-preview" style="background:${item.bg === 'theme' ? themeBtn(THEMES[(SKINS.interface.find(x => x.id === state.equipped.interface) || SKINS.interface[0]).theme])[0] : BG[item.bg][0]}">${logoSvg()}</div>`;
-    if (cat === 'interface') { const t = THEMES[item.theme]; return `<div class="skin-preview" style="background:radial-gradient(circle at 34% 28%,${t.red2},${t.red} 55%,${t.red4})">${ic('palette')}</div>`; }
+    // все превью в одном стиле: тёмный круг и светящийся знак цвета скина
+    if (cat === 'button') {
+      const col = item.bg === 'theme' ? THEMES[(SKINS.interface.find(x => x.id === state.equipped.interface) || SKINS.interface[0]).theme].red2 : BG[item.bg][2];
+      return `<div class="skin-preview fx coin-pv btn-pv" style="color:${col}"><i class="pv-ring"></i>${logoSvg()}</div>`;
+    }
+    if (cat === 'interface') {
+      const t = THEMES[item.theme];
+      return `<div class="skin-preview fx theme-pv" style="color:${t.red2};background:radial-gradient(circle at 50% 40%,${t.ui[3]},${t.ui[1]});box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 0 0 1px ${t.ui[5]}">${ic('palette')}</div>`;
+    }
     return `<div class="skin-preview fx">${ic(item.icon)}</div>`;
   }
   function renderShop(force) {
