@@ -424,6 +424,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 .wd-bal small{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--txt3)}
 .wd-bal b{display:flex;align-items:center;gap:7px;font-size:25px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
 .wd-bal .coin-ico{width:22px;height:22px}
+/* цифры без выносных элементов сидят ниже центра строки — опускаем значок до их середины */
+.balance-main .coin-ico,.wd-bal .coin-ico{transform:translateY(.05em)}
 .wd-bal .wd-fiat{font-size:12px;font-weight:700;color:#e9e3ea;background:rgba(var(--acc),.16);border:1px solid rgba(var(--acc),.3);padding:2px 11px;border-radius:999px}
 .wd-sec{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--txt3);margin:0 2px 8px}
 .wd-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}

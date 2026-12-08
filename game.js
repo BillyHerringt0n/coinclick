@@ -12,7 +12,7 @@
   // Telegram держит старый index.html в кэше, и тот грузит старые скрипты. При запуске сверяемся
   // с version.json (без кэша) и, если вышла новая версия, один раз перезагружаемся с новым адресом.
   // hash (tgWebAppData) и параметры Telegram сохраняются. Номер меняет tools/bump-version.mjs.
-  const BUILD = '20261209d';
+  const BUILD = '20261209e';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
     .then(j => {
