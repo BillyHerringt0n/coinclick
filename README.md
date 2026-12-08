@@ -30,7 +30,7 @@ window.COINCLICK_CONFIG = {
   channelUrl: 'https://t.me/your_channel',
   channelName: '@your_channel',
   managerUrl: 'https://t.me/your_manager',
-  botUrl: 'https://t.me/CoinClickBot'
+  botUrl: 'https://t.me/CoinClickTest_Bot'
 };
 ```
 

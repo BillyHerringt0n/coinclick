@@ -31,7 +31,7 @@ npm run deploy                          # выдаст адрес вида https
 Затем в корне проекта, в `config.js`:
 
 - `apiUrl` — адрес воркера из последней команды;
-- `appUrl` — прямая ссылка на мини-аппку из @BotFather (`/newapp`), например `https://t.me/CoinClickBot/play`.
+- `appUrl` — прямая ссылка на мини-аппку из @BotFather (`/newapp`), например `https://t.me/CoinClickTest_Bot/play`.
 
 Закоммить и запушь — GitHub Pages обновится сам.
 
