@@ -9,7 +9,7 @@
   }, window.COINCLICK_CONFIG || {});
 
   // ---------- свежая версия ----------
-  const BUILD = '20261209h';
+  const BUILD = '20261209i';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
     .then(j => {
@@ -899,10 +899,12 @@
   }
   
   let subBusy = false;
-  function managerGate() {
+  // soft=true — без сервера: «Я подписался» верит игроку и ставит флаг.
+  // soft=false — с сервером: «Я подписался» перепроверяет членство через getChatMember.
+  function managerGate(soft) {
     openSheet('Связь с менеджером', `<p>Сначала подпишись на канал <b>${esc(CFG.channelName)}</b> — после этого откроется чат с менеджером.</p>`,
       [{ label: 'Открыть канал', primary: true, fn: () => openLink(CFG.channelUrl) },
-       { label: 'Я подписался', outline: true, fn: openManager },
+       { label: 'Я подписался', outline: true, fn: soft ? () => { state.channelVisited = true; save(); openManager(); } : openManager },
        { label: 'Отмена', text: true }], 'headset', { stack: true });
   }
   async function openManager() {
@@ -915,10 +917,10 @@
       catch (e) { console.warn('[sub]', e.message); ok = null; } // сервер недоступен → мягкий откат
       finally { subBusy = false; }
       if (ok === true) { state.channelVisited = true; save(); openLink(CFG.managerUrl); return; }
-      if (ok === false) { managerGate(); return; }
+      if (ok === false) { managerGate(false); return; }
     }
     // запасной путь: без сервера проверяем только флаг «нажал Подписаться»
-    if (!state.channelVisited) managerGate();
+    if (!state.channelVisited) managerGate(true);
     else openLink(CFG.managerUrl);
   }
   $('channelBtn').addEventListener('click', openChannel);
