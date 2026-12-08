@@ -9,7 +9,7 @@
   }, window.COINCLICK_CONFIG || {});
 
   // ---------- свежая версия ----------
-  const BUILD = '20261209f';
+  const BUILD = '20261209g';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
     .then(j => {
@@ -1124,7 +1124,7 @@
       + '<p>Чтобы активировать вывод, нужно сделать первую инвестицию в проект. Свяжитесь с менеджером — он поможет пройти процесс инвестирования. После этого вывод станет доступен.</p>';
       
     openSheet('Активируйте вывод средств', body,
-      [{ label: 'Написать менеджеру', primary: true, fn: () => openLink(CFG.managerUrl) },
+      [{ label: 'Написать менеджеру', primary: true, fn: openManager },
        { label: 'Наш канал', outline: true, fn: () => openLink(CFG.channelUrl) },
        { label: 'Закрыть', text: true }],
       'alert', { tone: 'warn', stack: true });

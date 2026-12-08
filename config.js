@@ -1,8 +1,8 @@
 // Ссылки игры — замени на свои и закоммить.
 window.COINCLICK_CONFIG = {
-  channelUrl: 'https://t.me/your_channel',   // ссылка на канал
-  channelName: '@your_channel',              // как канал показывается в тексте
-  managerUrl: 'https://t.me/your_manager',   // чат менеджера
+  channelUrl: 'https://t.me/+qQdkc5TQUENkYzIy',   // ссылка на канал
+  channelName: 'CoinClick',                       // как канал показывается в тексте
+  managerUrl: 'https://t.me/dsfgwqasdw',          // чат менеджера
   botUrl: 'https://t.me/CoinClickTest_Bot',       // бот с Mini App
   // прямая ссылка на Mini App из BotFather (/newapp): https://t.me/<бот>/<short name>
   // по ней Telegram передаёт приглашение (startapp) в игру
