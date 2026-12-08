@@ -124,6 +124,14 @@
     ['Приглашай друзей', 'Invite friends', 'Lade Freunde ein', 'Invite des amis', 'Invita a amigos', 'Nodig vrienden uit'],
     ['Отправь ссылку на игру друзьям в Telegram', 'Send the game link to friends on Telegram', 'Schicke Freunden den Spiellink in Telegram', 'Envoie le lien du jeu à tes amis sur Telegram', 'Envía el enlace del juego a tus amigos en Telegram', 'Stuur de spellink naar vrienden op Telegram'],
     ['отправлено', 'sent', 'gesendet', 'envoyés', 'enviados', 'verstuurd'],
+    ['приглашено', 'invited', 'eingeladen', 'invités', 'invitados', 'uitgenodigd'],
+    ['+1.000 ¢ за каждого друга', '+1.000 ¢ per friend', '+1.000 ¢ pro Freund', '+1.000 ¢ par ami', '+1.000 ¢ por amigo', '+1.000 ¢ per vriend'],
+    ['другу +500 ¢', 'friend gets +500 ¢', 'Freund erhält +500 ¢', "l'ami reçoit +500 ¢", 'tu amigo recibe +500 ¢', 'vriend krijgt +500 ¢'],
+    ['Приглашения работают в Telegram', 'Invites work inside Telegram', 'Einladungen funktionieren in Telegram', 'Les invitations fonctionnent dans Telegram', 'Las invitaciones funcionan en Telegram', 'Uitnodigingen werken in Telegram'],
+    ['Реферальный сервер ещё не подключён', 'Referral server is not connected yet', 'Empfehlungsserver ist noch nicht verbunden', "Le serveur de parrainage n'est pas encore connecté", 'El servidor de referidos aún no está conectado', 'Verwijzingsserver is nog niet verbonden'],
+    ['Приглашать друзей можно в Telegram', 'You can invite friends in Telegram', 'Freunde einladen geht in Telegram', 'Invite des amis depuis Telegram', 'Puedes invitar amigos en Telegram', 'Vrienden uitnodigen kan in Telegram'],
+    ['Бонус за приглашение', 'Invite bonus', 'Einladungsbonus', "Bonus d'invitation", 'Bono de invitación', 'Uitnodigingsbonus'],
+    ['Награда за друзей', 'Friend reward', 'Freundesbelohnung', 'Récompense parrainage', 'Recompensa por amigos', 'Vriendenbeloning'],
     ['Пригласить', 'Invite', 'Einladen', 'Inviter', 'Invitar', 'Uitnodigen'],
     ['Ссылка', 'Link', 'Link', 'Lien', 'Enlace', 'Link'],
     ['Скопируй вручную', 'Copy manually', 'Manuell kopieren', 'Copie manuellement', 'Copia manualmente', 'Handmatig kopiëren'],
@@ -374,6 +382,8 @@
   // ---- перевод страницы на лету ----
   const seen = new WeakMap(); // текстовый узел → { src, out, lang }
   function doNode(n) {
+    // translate="no" — не переводить (например, имена игроков)
+    if (n.parentElement && n.parentElement.closest('[translate="no"]')) return;
     const cur = n.data, rec = seen.get(n);
     if (rec && cur === rec.out && rec.lang === lang) return;
     const src = rec && cur === rec.out ? rec.src : cur;

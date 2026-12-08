@@ -1,0 +1,19 @@
+name = "coinclick-api"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+# откуда разрешены запросы (адрес мини-аппки)
+ALLOWED_ORIGINS = "https://billyherringt0n.github.io,http://localhost:8765"
+# награды во внутренних единицах игры (10 = 1 ¢): 10000 = 1.000 ¢, 5000 = 500 ¢
+REF_REWARD = "10000"      # пригласившему — за каждого нового друга
+WELCOME_BONUS = "5000"    # другу, который пришёл по ссылке
+AUTH_MAX_AGE = "86400"    # сколько секунд действует initData
+
+[[d1_databases]]
+binding = "DB"
+database_name = "coinclick"
+# после `npx wrangler d1 create coinclick` вставь сюда выданный database_id
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# BOT_TOKEN задаётся секретом, НЕ здесь:  npx wrangler secret put BOT_TOKEN

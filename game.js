@@ -110,7 +110,7 @@
     { id: 't4', name: 'Купить 5 улучшений', icon: 'trending', reward: 1200, goal: 5, prog: s => s.purchases, go: () => { go('finance'); setFinSub('tap'); } },
     { id: 't5', name: 'Разогреть Heat до 100%', icon: 'flame', reward: 800, goal: 1, prog: s => s.heatCount, go: () => go('play') },
     { id: 't6', name: 'Открыть первый бизнес', icon: 'landmark', reward: 2000, goal: 1, prog: s => sumVals(s.businesses), go: () => { go('finance'); setFinSub('portfolio'); } },
-    { id: 't7', name: 'Пригласить друга', icon: 'users', reward: 1000, goal: 1, prog: s => s.shares, go: () => invite() },
+    { id: 't7', name: 'Пригласить друга', icon: 'users', reward: 1000, goal: 1, prog: s => s.refs, go: () => invite() },
     { id: 't8', name: 'Сделать 1.000 тапов', icon: 'target', reward: 5000, goal: 1000, prog: s => s.taps, go: () => go('play') }
   ];
 
@@ -135,7 +135,7 @@
     { id: 'str2', icon: 'calendar', name: 'Неделя подряд', desc: 'Стрик входа 7 дней', m: 'streak', goal: 7, reward: 5000 },
     { id: 'days1', icon: 'clock', name: 'Старожил', desc: 'Играй 5 разных дней', m: 'days', goal: 5, reward: 2000 },
     { id: 'pres1', icon: 'rocket', name: 'Перерождение', desc: 'Переродись в первый раз', m: 'prestige', goal: 1, reward: 10000 },
-    { id: 'share1', icon: 'users', name: 'Амбассадор', desc: 'Пригласи друга в игру', m: 'shares', goal: 1, reward: 1000 }
+    { id: 'share1', icon: 'users', name: 'Амбассадор', desc: 'Пригласи друга в игру', m: 'refs', goal: 1, reward: 1000 }
   ];
 
   // ---------- состояние ----------
@@ -262,7 +262,7 @@
     taps: () => state.taps, earned: () => state.totalEarned, level: () => playerLevel(), crits: () => state.crits,
     heat: () => state.heatCount, purchases: () => state.purchases, biz: () => sumVals(state.businesses),
     skins: () => state.owned.length, streak: () => state.bestStreak, days: () => state.daysPlayed,
-    prestige: () => state.prestigeCount, shares: () => state.shares
+    prestige: () => state.prestigeCount, shares: () => state.shares, refs: () => state.refs
   };
 
   function earn(x) {
@@ -341,6 +341,7 @@
   function go(name) {
     screen = name;
     if (name === 'shop' && !state.visitedShop) { state.visitedShop = true; save(); }
+    if (name === 'bonus') syncRefs();
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.dataset.screen === name));
     document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
     closeSheet();
@@ -621,7 +622,7 @@
 
   // ---------- рендер: бонусы ----------
   function bonusSig() {
-    return [dailyReady(), dailyBroken(), state.dailyDay, state.streak, state.shares,
+    return [dailyReady(), dailyBroken(), state.dailyDay, state.streak, state.refs, refInfo ? refInfo.friends.length : -1,
       ...TASKS.map(t => state.taskDone[t.id] ? 'd' : Math.min(t.goal, Math.floor(t.prog(state))))].join();
   }
   function renderBonus(force) {
@@ -644,7 +645,7 @@
       const h = Math.floor(left / 36e5), m = Math.floor(left % 36e5 / 6e4);
       db.textContent = `Следующая награда через ${h} ч ${m} мин`;
     }
-    $('refCount').textContent = state.shares;
+    renderRefs();
 
     const tl = $('taskList'); tl.replaceChildren();
     const order = [...TASKS].sort((a, b) => (state.taskDone[a.id] ? 1 : 0) - (state.taskDone[b.id] ? 1 : 0) || (taskReady(b) ? 1 : 0) - (taskReady(a) ? 1 : 0));
@@ -686,20 +687,66 @@
     state.promoUsed[code] = true; earn(PROMO[code]); input.value = ''; input.blur();
     save(); haptic('success'); renderPlay(); toast(`Промокод активирован: +${numC(PROMO[code])} ¢`);
   });
-  const inviteLink = () => `${CFG.botUrl}?start=ref${userId()}`;
+  // ---------- рефералы: сервер проверяет подпись Telegram и засчитывает только новых игроков ----------
+  const API = String(CFG.apiUrl || '').replace(/\/+$/, '');
+  const REF_DEF = 10000, WELCOME_DEF = 5000;
+  const refOn = () => !!(API && inTG && tgUser);
+  let refInfo = null, refBusy = false, refLast = 0;
+  async function refApi(path) {
+    const r = await fetch(API + path, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: tg.initData })
+    });
+    if (!r.ok) throw new Error(path + ' ' + r.status);
+    return r.json();
+  }
+  async function syncRefs(force) {
+    if (!refOn() || refBusy || (!force && Date.now() - refLast < 15000)) return;
+    refBusy = true; refLast = Date.now();
+    try {
+      refInfo = await refApi('/api/me');
+      state.refs = refInfo.refCount;
+      if (refInfo.pending > 0) {
+        const { granted } = await refApi('/api/claim');
+        if (granted > 0) {
+          earn(granted); haptic('success'); tickSound(820);
+          toast((refInfo.isNew && refInfo.invited ? 'Бонус за приглашение: +' : 'Награда за друзей: +') + numC(granted) + ' ¢');
+        }
+      }
+      save(); render(true);
+    } catch (e) { console.warn('[ref]', e.message); }
+    finally { refBusy = false; }
+  }
+  function renderRefs() {
+    const rr = refInfo ? refInfo.refReward : REF_DEF, wb = refInfo ? refInfo.welcome : WELCOME_DEF;
+    $('refCount').textContent = fmtInt(state.refs);
+    $('refSub').textContent = `+${numC(rr)} ¢ за каждого друга · другу +${numC(wb)} ¢`;
+    const note = $('refNote');
+    note.hidden = refOn();
+    note.textContent = !inTG ? 'Приглашения работают в Telegram' : 'Реферальный сервер ещё не подключён';
+    const list = $('refFriends'), fr = refInfo ? refInfo.friends : [];
+    list.hidden = !fr.length; list.replaceChildren();
+    for (const f of fr) {
+      const name = String(f.name || '').trim() || 'Игрок';
+      const row = el('div', 'ref-friend');
+      row.innerHTML = `<span class="ref-av" translate="no">${esc(name.charAt(0).toUpperCase())}</span><span class="ref-name" translate="no">${esc(name)}</span><span class="ref-plus">+${numC(rr)} ¢</span>`;
+      list.appendChild(row);
+    }
+  }
+  const inviteLink = () => (tgUser ? `${String(CFG.appUrl || CFG.botUrl).replace(/\/+$/, '')}?startapp=r${tgUser.id}` : '');
   function copyText(text) {
     const fallback = () => toast('Скопируй вручную: ' + text);
     try { navigator.clipboard.writeText(text).then(() => toast('Ссылка скопирована'), fallback); } catch (_) { fallback(); }
   }
   function invite() {
     const link = inviteLink(), text = tr('Играй в CoinClick — тапай, качай бизнесы и собирай скины!');
+    if (!link) return toast('Приглашать друзей можно в Telegram');
     state.shares++; save(); render(true);
     if (inTG) { openLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text)); return; }
     if (navigator.share) { navigator.share({ title: 'CoinClick', text, url: link }).catch(() => {}); return; }
     copyText(link);
   }
   $('refInvite').addEventListener('click', invite);
-  $('refCopy').addEventListener('click', () => copyText(inviteLink()));
+  $('refCopy').addEventListener('click', () => { const l = inviteLink(); if (l) copyText(l); else toast('Приглашать друзей можно в Telegram'); });
 
   // ---------- рендер: магазин ----------
   function previewHTML(cat, item) {
@@ -1118,12 +1165,13 @@
     requestAnimationFrame(heatFrame);
   })(lastFrame);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) { passiveTick(true); render(true); }
+    if (!document.hidden) { passiveTick(true); render(true); syncRefs(); }
     else { state.lastSeen = Date.now(); save(); }
   });
   window.addEventListener('pagehide', () => { state.lastSeen = Date.now(); save(); });
 
   initTelegram();
+  syncRefs(true);
   fillAvatar($('avatarFace')); fillAvatar($('pAvatar'));
   // ---------- язык ----------
   function renderLang() {
