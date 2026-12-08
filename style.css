@@ -149,14 +149,22 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 
 /* золотой дождь: только в колонке приложения, монеты со знаком ₵, гуртом и переворотом в полёте */
 .rain{position:fixed;top:0;bottom:0;left:50%;width:100%;max-width:430px;transform:translateX(-50%);z-index:30;pointer-events:none;overflow:hidden;perspective:600px}
-.rain .r-coin{position:absolute;top:-48px;width:calc(28px * var(--s,1));height:calc(28px * var(--s,1));animation:rFall var(--t) cubic-bezier(.45,.05,.75,1) forwards}
-.r-face{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;color:var(--coin-ink);
-  background:radial-gradient(circle at 35% 28%,var(--coin-hi),var(--coin) 52%,var(--coin-lo) 100%);
-  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35),inset 0 0 0 3.5px color-mix(in srgb,var(--coin-lo) 55%,transparent),inset 0 -3px 5px rgba(0,0,0,.28),0 4px 10px rgba(0,0,0,.35);
-  animation:rFlip var(--f,1.2s) linear infinite}
-.r-face .logo{width:58%;height:58%;filter:drop-shadow(0 1px 0 rgba(255,255,255,.4))}
+/* монета — объёмная: лицевая и обратная сторона + несколько слоёв гурта между ними, чтобы при повороте была видна толщина */
+.rain .r-coin{position:absolute;top:-30px;width:calc(18px * var(--s,1));height:calc(18px * var(--s,1));perspective:140px;animation:rFall var(--t) cubic-bezier(.45,.05,.75,1) forwards}
+.r-spin{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;animation:rFlip var(--f,1.2s) linear infinite}
+.r-side,.r-edge{position:absolute;inset:0;border-radius:50%}
+.r-edge{background:linear-gradient(90deg,var(--coin-lo),var(--coin) 45%,var(--coin-lo));box-shadow:0 0 0 .5px rgba(0,0,0,.25)}
+.r-edge.e1{transform:translateZ(-1.2px)}.r-edge.e2{transform:translateZ(-.4px)}.r-edge.e3{transform:translateZ(.4px)}.r-edge.e4{transform:translateZ(1.2px)}
+.r-side{display:grid;place-items:center;color:color-mix(in srgb,var(--coin-lo) 85%,#000);
+  background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.75) 0,rgba(255,255,255,0) 26%),radial-gradient(circle at 42% 36%,var(--coin-hi),var(--coin) 55%,var(--coin-lo) 100%);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--coin-lo) 90%,#000),inset 0 0 0 2px color-mix(in srgb,var(--coin-hi) 80%,transparent),inset 0 -2px 3px rgba(0,0,0,.25);
+  animation:rShade var(--f,1.2s) linear infinite}
+.r-side.front{transform:translateZ(1.6px)}
+.r-side.back{transform:rotateY(180deg) translateZ(1.6px);animation-delay:calc(var(--f,1.2s) / -2)}
+.r-side .logo{width:56%;height:56%;filter:drop-shadow(0 .6px 0 rgba(255,255,255,.55))}
+@keyframes rShade{0%,100%{filter:brightness(1.12)}25%,75%{filter:brightness(.82)}50%{filter:brightness(.7)}}
 @keyframes rFall{0%{transform:translate(0,0) rotate(var(--r0,0deg));opacity:0}8%{opacity:1}82%{opacity:1}100%{transform:translate(var(--sway,0px),calc(100dvh + 80px)) rotate(var(--r1,40deg));opacity:0}}
-@keyframes rFlip{to{transform:rotateY(360deg)}}
+@keyframes rFlip{from{transform:rotateX(22deg) rotateY(0)}to{transform:rotateX(22deg) rotateY(360deg)}}
 
 .tap-stats{display:grid;grid-template-columns:repeat(3,1fr);width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 0}
 .tap-stats>div{display:flex;flex-direction:column;align-items:center;gap:2px}

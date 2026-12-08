@@ -428,12 +428,12 @@
     const t = 1.6 + Math.random() * 1.1;
     c.style.left = (Math.random() * 92) + '%';
     c.style.setProperty('--t', t.toFixed(2) + 's');
-    c.style.setProperty('--s', (0.75 + Math.random() * 0.5).toFixed(2));
+    c.style.setProperty('--s', (0.7 + Math.random() * 0.45).toFixed(2));
     c.style.setProperty('--f', (0.7 + Math.random() * 0.9).toFixed(2) + 's');
     c.style.setProperty('--sway', (Math.random() * 60 - 30).toFixed(0) + 'px');
     c.style.setProperty('--r0', (Math.random() * 40 - 20).toFixed(0) + 'deg');
     c.style.setProperty('--r1', (Math.random() * 120 - 60).toFixed(0) + 'deg');
-    c.innerHTML = `<span class="r-face">${logoSvg()}</span>`;
+    c.innerHTML = `<span class="r-spin"><i class="r-edge e1"></i><i class="r-edge e2"></i><i class="r-edge e3"></i><i class="r-edge e4"></i><span class="r-side back">${logoSvg()}</span><span class="r-side front">${logoSvg()}</span></span>`;
     c.addEventListener('animationend', e => { if (e.target === c) c.remove(); });
     rain.appendChild(c);
     setTimeout(() => c.remove(), t * 1000 + 300);
