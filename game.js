@@ -12,7 +12,7 @@
   // Telegram держит старый index.html в кэше, и тот грузит старые скрипты. При запуске сверяемся
   // с version.json (без кэша) и, если вышла новая версия, один раз перезагружаемся с новым адресом.
   // hash (tgWebAppData) и параметры Telegram сохраняются. Номер меняет tools/bump-version.mjs.
-  const BUILD = '20261209b';
+  const BUILD = '20261209d';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
     .then(j => {
@@ -299,14 +299,38 @@
       if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
       if (tg.setHeaderColor) tg.setHeaderColor('#0b0b0e');
       if (tg.setBackgroundColor) tg.setBackgroundColor('#0b0b0e');
-      const applyVH = () => {
-        const h = tg.viewportStableHeight || tg.viewportHeight;
-        if (h) document.documentElement.style.setProperty('--app-h', h + 'px');
-      };
-      applyVH();
-      if (tg.onEvent) tg.onEvent('viewportChanged', applyVH);
+      fitScreen();
+      if (tg.onEvent) tg.onEvent('viewportChanged', fitScreen);
     } catch (_) {}
   }
+  // ---------- масштаб под экран ----------
+  // Интерфейс свёрстан под телефон 390×740. На любом экране он целиком
+  // масштабируется (--z → CSS zoom), а на низких дополнительно уплотняется (c1…c3).
+  const DESIGN_W = 390, DESIGN_H = 740, Z_MIN = 0.88, Z_MAX = 1.15;
+  let uiZ = 1;
+  function fitScreen() {
+    const root = document.documentElement;
+    const h = (inTG && (tg.viewportStableHeight || tg.viewportHeight)) || window.innerHeight;
+    const w = Math.min(window.innerWidth || DESIGN_W, 450);
+    uiZ = Math.max(Z_MIN, Math.min(Z_MAX, w / DESIGN_W, h / DESIGN_H));
+    uiZ = Math.round(uiZ * 100) / 100;
+    root.style.setProperty('--z', uiZ);
+    root.style.setProperty('--app-h', h + 'px');
+    fitPlay();
+  }
+  // главный экран уплотняется ступенями c1…c3, пока не влезет без прокрутки
+  function fitPlay() {
+    const root = document.documentElement, play = document.getElementById('screen-play');
+    if (!play || !play.classList.contains('active')) return;
+    const LV = ['c1', 'c2', 'c3'];
+    LV.forEach(c => root.classList.remove(c));
+    for (const c of LV) {
+      if (play.scrollHeight <= play.clientHeight + 1) break;
+      root.classList.add(c);
+    }
+  }
+  fitScreen();
+  window.addEventListener('resize', fitScreen);
   function haptic(kind) {
     if (!state.vibration) return;
     try {
@@ -364,6 +388,7 @@
     document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
     closeSheet();
     render(true);
+    if (name === 'play') fitPlay();
   }
   function setFinSub(sub) {
     finSub = sub;
@@ -418,8 +443,9 @@
   function spawnTapFx(kind, gain, pt) {
     const p = $('particles');
     // сумма всплывает в верхней части кнопки (не под пальцем): слева, если нажали справа, и наоборот
-    const r = p.getBoundingClientRect(), cx = r.width / 2, cy = r.height / 2;
-    const side = pt ? (pt.x - r.left < cx ? 1 : -1) : (Math.random() < 0.5 ? -1 : 1);
+    const r = p.getBoundingClientRect();
+    const side = pt ? (pt.x - r.left < r.width / 2 ? 1 : -1) : (Math.random() < 0.5 ? -1 : 1);
+    const cx = p.offsetWidth / 2, cy = p.offsetHeight / 2; // в единицах вёрстки, без учёта zoom
     const x = cx + side * (18 + Math.random() * 42), y = cy - 30 - Math.random() * 34;
     const txt = el('span', 'p-fx' + (kind ? ' ' + kind : ''));
     txt.textContent = (kind === 'crit' ? 'КРИТ +' : kind === 'double' ? '×2 +' : '+') + numC(gain);

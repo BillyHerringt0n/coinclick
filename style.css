@@ -18,7 +18,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-offset:2px}
 .i{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .logo{display:block;width:1em;height:1em}
-.app{max-width:430px;height:var(--app-h,100dvh);margin:0 auto;display:flex;flex-direction:column;position:relative;
+.app{max-width:430px;zoom:var(--z,1);height:calc(var(--app-h,100dvh) / var(--z,1));margin:0 auto;display:flex;flex-direction:column;position:relative;
   background:radial-gradient(120% 55% at 50% 0%,rgba(var(--acc),.11) 0%,var(--bg) 58%)}
 
 /* ---------- topbar ---------- */
@@ -388,7 +388,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 .sheet{position:fixed;inset:0;z-index:40;display:grid}
 .sheet[hidden]{display:none}
 .sheet-backdrop{position:absolute;inset:0;background:rgba(5,5,8,.72)}
-.sheet-card{position:relative;align-self:end;width:min(100%,430px);max-height:86dvh;overflow-y:auto;margin:0 auto;background:var(--bg2);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:14px 20px calc(22px + env(safe-area-inset-bottom));animation:sheetUp .3s cubic-bezier(.2,.9,.3,1);scrollbar-width:none}
+.sheet-card{position:relative;align-self:end;width:min(100%,430px);zoom:var(--z,1);max-height:calc(var(--app-h,100dvh) * .86 / var(--z,1));overflow-y:auto;margin:0 auto;background:var(--bg2);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:14px 20px calc(22px + env(safe-area-inset-bottom));animation:sheetUp .3s cubic-bezier(.2,.9,.3,1);scrollbar-width:none}
 @keyframes sheetUp{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
 .sheet-handle{width:42px;height:4px;border-radius:2px;background:var(--line2);margin:0 auto 14px}
 .sheet-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
@@ -485,36 +485,30 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 .wd-note{display:flex;gap:9px;align-items:flex-start;background:rgba(var(--acc),.08);border:1px solid rgba(var(--acc),.28);border-radius:12px;padding:11px 12px;font-size:12px;color:var(--txt);line-height:1.5;margin-bottom:4px}
 .wd-note .i{width:17px;height:17px;margin-top:1px;color:var(--red2);flex-shrink:0}
 .sheet-actions .primary:disabled{background:var(--card2);border-color:var(--line2);color:var(--txt3);box-shadow:none;cursor:default}
-.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(8px);background:var(--card2);color:var(--txt);border:1px solid var(--line2);border-radius:12px;padding:10px 16px;font-size:12.5px;font-weight:600;z-index:60;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:88%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast{zoom:var(--z,1);position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(8px);background:var(--card2);color:var(--txt);border:1px solid var(--line2);border-radius:12px;padding:10px 16px;font-size:12.5px;font-weight:600;z-index:60;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:88%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* ---------- off switches ---------- */
 body.no-anim .aura,body.no-anim .btn-sweep,body.no-anim .button-stage.hot .heat-ring,body.no-anim .daily-cell.today,body.no-anim .heat-track.full .heat-glow{animation:none}
 /* «уменьшить движение» в системе: выключаем только фоновые зацикленные эффекты, отклик на тап остаётся */
 @media (prefers-reduced-motion:reduce){.aura,.btn-sweep,.button-stage.hot .heat-ring,.daily-cell.today,.heat-track.full .heat-glow{animation:none}}
-/* ---------- короткие экраны: всё главное меню помещается без скролла ---------- */
-@media (max-height:700px){
-  #screen-play.active{padding-bottom:10px}
-  .balance-line{margin-top:2px;gap:5px}
-  .heat-wrap{margin-top:8px;padding:8px 13px}
-  .heat-caption{display:none}
-  .button-stage{height:176px}
-  .button-stage>.aura,.button-stage>.ring,.button-stage>.heat-ring,.button-stage>.main-btn{zoom:.7}
-  .tap-stats{margin-top:6px}
-  .withdraw-btn{margin-top:8px;padding:13px}
-  .disclaimer{margin-top:6px;font-size:10px;line-height:1.35}
-}
-@media (max-height:600px){
-  .balance-main{font-size:32px}
-  .balance-fiat{padding:2px 11px;font-size:12px}
-  .button-stage{height:146px}
-  .button-stage>.aura,.button-stage>.ring,.button-stage>.heat-ring,.button-stage>.main-btn{zoom:.58}
-  .tap-stats{padding:7px 0}
-  .withdraw-btn{padding:11px}
-}
-@media (max-height:570px){
-  .heat-wrap{margin-top:6px;padding:7px 12px}
-  .button-stage{height:128px}
-  .button-stage>.aura,.button-stage>.ring,.button-stage>.heat-ring,.button-stage>.main-btn{zoom:.5}
-  .disclaimer{margin-top:4px}
-}
+/* ---------- низкие экраны (классы c1…c3 ставит fitScreen по высоте в единицах вёрстки) ---------- */
+html.c1 #screen-play.active{padding-bottom:10px}
+html.c1 .balance-line{margin-top:2px;gap:5px}
+html.c1 .heat-wrap{margin-top:8px;padding:8px 13px}
+html.c1 .heat-caption{display:none}
+html.c1 .button-stage{height:176px}
+html.c1 .button-stage>.aura,html.c1 .button-stage>.ring,html.c1 .button-stage>.heat-ring,html.c1 .button-stage>.main-btn{zoom:.7}
+html.c1 .tap-stats{margin-top:6px}
+html.c1 .withdraw-btn{margin-top:8px;padding:13px}
+html.c1 .disclaimer{margin-top:6px;font-size:10px;line-height:1.35}
+html.c2 .balance-main{font-size:32px}
+html.c2 .balance-fiat{padding:2px 11px;font-size:12px}
+html.c2 .button-stage{height:146px}
+html.c2 .button-stage>.aura,html.c2 .button-stage>.ring,html.c2 .button-stage>.heat-ring,html.c2 .button-stage>.main-btn{zoom:.58}
+html.c2 .tap-stats{padding:7px 0}
+html.c2 .withdraw-btn{padding:11px}
+html.c3 .heat-wrap{margin-top:6px;padding:7px 12px}
+html.c3 .button-stage{height:128px}
+html.c3 .button-stage>.aura,html.c3 .button-stage>.ring,html.c3 .button-stage>.heat-ring,html.c3 .button-stage>.main-btn{zoom:.5}
+html.c3 .disclaimer{margin-top:4px}
