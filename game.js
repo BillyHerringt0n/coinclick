@@ -383,7 +383,7 @@
     state.heat = Math.min(100, state.heat + amount);
     if (before < 100 && state.heat >= 100) {
       state.heatCount++;
-      goldenRain(); haptic('success');
+      haptic('success');
       toast('HEAT 100% — множитель ×' + (1 + heatBonus()).toFixed(1) + '!');
     }
   }
@@ -418,22 +418,31 @@
     const btn = $('tapBtn');
     btn.classList.remove('pressed'); void btn.offsetWidth; btn.classList.add('pressed');
   }
-  function goldenRain() {
-    if (!state.anim) return;
+  // золотой дождь идёт, пока Heat держится на максимуме дольше RAIN_AFTER секунд
+  const RAIN_AFTER = 3, RAIN_HEAT = 95;
+  let hotFor = 0, rainAcc = 0;
+  function dropCoin() {
     const rain = $('rain');
-    clearInterval(rainTimer);
-    let i = 0;
-    rainTimer = setInterval(() => {
-      if (i++ > 26) { clearInterval(rainTimer); return; }
-      const c = el('span', 'r-coin');
-      const t = 1.1 + Math.random() * 0.9;
-      c.style.left = (Math.random() * 96) + '%';
-      c.style.setProperty('--t', t + 's');
-      c.style.setProperty('--s', (0.7 + Math.random() * 0.6).toFixed(2));
-      c.addEventListener('animationend', () => c.remove());
-      rain.appendChild(c);
-      setTimeout(() => c.remove(), t * 1000 + 200);
-    }, 70);
+    if (rain.childElementCount > 40) return;
+    const c = el('span', 'r-coin');
+    const t = 1.6 + Math.random() * 1.1;
+    c.style.left = (Math.random() * 92) + '%';
+    c.style.setProperty('--t', t.toFixed(2) + 's');
+    c.style.setProperty('--s', (0.75 + Math.random() * 0.5).toFixed(2));
+    c.style.setProperty('--f', (0.7 + Math.random() * 0.9).toFixed(2) + 's');
+    c.style.setProperty('--sway', (Math.random() * 60 - 30).toFixed(0) + 'px');
+    c.style.setProperty('--r0', (Math.random() * 40 - 20).toFixed(0) + 'deg');
+    c.style.setProperty('--r1', (Math.random() * 120 - 60).toFixed(0) + 'deg');
+    c.innerHTML = `<span class="r-face">${logoSvg()}</span>`;
+    c.addEventListener('animationend', e => { if (e.target === c) c.remove(); });
+    rain.appendChild(c);
+    setTimeout(() => c.remove(), t * 1000 + 300);
+  }
+  function rainStep(dt) {
+    hotFor = state.heat >= RAIN_HEAT ? hotFor + dt : 0;
+    if (hotFor < RAIN_AFTER || !state.anim || screen !== 'play') return;
+    rainAcc += dt;
+    while (rainAcc >= 0.12) { rainAcc -= 0.12; dropCoin(); }
   }
 
   // ---------- тап ----------
@@ -896,6 +905,7 @@
   (function heatFrame(now) {
     const dt = Math.min(0.1, (now - lastFrame) / 1000); lastFrame = now;
     tickHeat(dt);
+    rainStep(dt);
     heatShown += (state.heat - heatShown) * (1 - Math.exp(-dt * 9));
     if (Math.abs(state.heat - heatShown) < 0.05) heatShown = state.heat;
     const v = heatShown.toFixed(2);

@@ -147,9 +147,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 .fx-star{position:absolute;left:50%;top:50%;width:15px;height:15px;background:linear-gradient(135deg,#fff,var(--gold));clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);animation:starFly .9s cubic-bezier(.15,.8,.4,1) forwards}
 @keyframes starFly{0%{transform:translate(-50%,-50%) scale(.3) rotate(0);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(180deg);opacity:0}}
 
-.rain{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}
-.rain .r-coin{position:absolute;top:-30px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 34% 30%,var(--coin-hi),var(--coin));box-shadow:0 2px 8px rgba(0,0,0,.3);animation:rFall var(--t) cubic-bezier(.4,.1,.7,1) forwards}
-@keyframes rFall{0%{transform:translateY(0) rotate(0) scale(var(--s,1));opacity:0}10%{opacity:1}80%{opacity:1}100%{transform:translateY(calc(100dvh + 60px)) rotate(340deg) scale(var(--s,1));opacity:0}}
+/* золотой дождь: только в колонке приложения, монеты со знаком ₵, гуртом и переворотом в полёте */
+.rain{position:fixed;top:0;bottom:0;left:50%;width:100%;max-width:430px;transform:translateX(-50%);z-index:30;pointer-events:none;overflow:hidden;perspective:600px}
+.rain .r-coin{position:absolute;top:-48px;width:calc(28px * var(--s,1));height:calc(28px * var(--s,1));animation:rFall var(--t) cubic-bezier(.45,.05,.75,1) forwards}
+.r-face{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;color:var(--coin-ink);
+  background:radial-gradient(circle at 35% 28%,var(--coin-hi),var(--coin) 52%,var(--coin-lo) 100%);
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35),inset 0 0 0 3.5px color-mix(in srgb,var(--coin-lo) 55%,transparent),inset 0 -3px 5px rgba(0,0,0,.28),0 4px 10px rgba(0,0,0,.35);
+  animation:rFlip var(--f,1.2s) linear infinite}
+.r-face .logo{width:58%;height:58%;filter:drop-shadow(0 1px 0 rgba(255,255,255,.4))}
+@keyframes rFall{0%{transform:translate(0,0) rotate(var(--r0,0deg));opacity:0}8%{opacity:1}82%{opacity:1}100%{transform:translate(var(--sway,0px),calc(100dvh + 80px)) rotate(var(--r1,40deg));opacity:0}}
+@keyframes rFlip{to{transform:rotateY(360deg)}}
 
 .tap-stats{display:grid;grid-template-columns:repeat(3,1fr);width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 0}
 .tap-stats>div{display:flex;flex-direction:column;align-items:center;gap:2px}
