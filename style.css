@@ -82,7 +82,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 .heat-mult{font-size:13px;font-weight:800;color:var(--red2);background:var(--red-dim);padding:2px 8px;border-radius:7px;font-variant-numeric:tabular-nums;transition:color .2s,background .2s}
 .heat-mult.hot{color:#3a2a00;background:var(--gold);box-shadow:0 0 14px rgba(245,196,81,.45)}
 .heat-track{position:relative;height:8px;border-radius:5px;background:var(--line);overflow:hidden}
-.heat-fill{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:5px;background:linear-gradient(90deg,var(--red4),var(--red) 60%,var(--red2));transition:width .25s linear}
+.heat-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:5px;background:linear-gradient(90deg,var(--red4),var(--red) 60%,var(--red2))}
 .heat-track.full .heat-fill{background:linear-gradient(90deg,var(--red),#ff9a3c 60%,var(--gold))}
 .heat-glow{position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);opacity:0;pointer-events:none}
 .heat-track.full .heat-glow{opacity:1;animation:heatPulse 1.2s linear infinite}
@@ -92,7 +92,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 .button-stage{position:relative;width:100%;height:290px;display:grid;place-items:center;flex-shrink:0}
 .button-stage>*{grid-area:1/1}
 @property --heat{syntax:'<number>';inherits:true;initial-value:0}
-.button-stage{--heat:0;transition:--heat .25s linear}
+.button-stage{--heat:0}
 .aura{width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(var(--acc),calc(.16 + var(--heat) * .0022)),transparent 64%);animation:auraBreathe 3s ease-in-out infinite;pointer-events:none}
 @keyframes auraBreathe{0%,100%{transform:scale(.95);opacity:.7}50%{transform:scale(1.05);opacity:1}}
 .ring{border-radius:50%;border:1px solid rgba(var(--acc),.2);pointer-events:none}
@@ -129,10 +129,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
   filter:drop-shadow(0 -1px 0 rgba(255,255,255,.45)) drop-shadow(0 3px 0 rgba(0,0,0,.26)) drop-shadow(0 10px 14px rgba(0,0,0,.32))}
 
 .particles{position:absolute;inset:0;pointer-events:none;overflow:visible}
-.p-fx{position:absolute;left:50%;top:40%;font-weight:800;font-size:17px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6);white-space:nowrap;animation:pFly .85s ease-out forwards}
-.p-fx.crit{color:var(--gold);font-size:20px}
-.p-fx.double{color:var(--red2);font-size:19px}
-@keyframes pFly{0%{transform:translate(-50%,-50%) scale(.7);opacity:0}18%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1);opacity:0}}
+.p-fx{position:absolute;z-index:3;font-weight:900;font-size:26px;letter-spacing:-.02em;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums;
+  text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 2px rgba(0,0,0,.6),0 0 16px rgba(var(--acc),.9);animation:pFly 1s cubic-bezier(.2,.8,.3,1) forwards}
+.p-fx.crit{color:var(--gold);font-size:29px;text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 2px rgba(0,0,0,.6),0 0 18px rgba(245,196,81,.9)}
+.p-fx.double{color:#fff;font-size:26px}
+@keyframes pFly{0%{transform:translate(-50%,-50%) scale(.7);opacity:1}12%{transform:translate(-50%,-80%) scale(1.15);opacity:1}55%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.95);opacity:0}}
 .fx-coin{position:absolute;left:50%;top:50%;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 34% 30%,var(--coin-hi),var(--coin));box-shadow:0 0 8px rgba(0,0,0,.3);animation:burst .75s cubic-bezier(.15,.8,.4,1) forwards}
 @keyframes burst{0%{transform:translate(-50%,-50%) scale(.5);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.5);opacity:0}}
 .fx-spark{position:absolute;left:50%;top:50%;width:3px;height:16px;border-radius:2px;background:linear-gradient(to top,transparent,var(--red2) 45%,#fff);animation:sparkFly .6s cubic-bezier(.15,.8,.4,1) forwards}

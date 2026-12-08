@@ -390,15 +390,18 @@
   const tickHeat = dt => { if (state.heat > 0) state.heat = Math.max(0, state.heat - HEAT_DECAY_PER_S * dt); };
 
   // ---------- эффекты ----------
-  function spawnTapFx(kind, gain) {
+  function spawnTapFx(kind, gain, pt) {
     const p = $('particles');
+    // «+0,1» вылетает из точки нажатия (с клавиатуры — из центра)
+    const r = p.getBoundingClientRect();
+    const x = pt ? pt.x - r.left : r.width / 2, y = pt ? pt.y - r.top : r.height / 2;
     const txt = el('span', 'p-fx' + (kind ? ' ' + kind : ''));
     txt.textContent = (kind === 'crit' ? 'КРИТ +' : kind === 'double' ? '×2 +' : '+') + numC(gain);
-    txt.style.setProperty('--dx', (Math.random() * 90 - 45) + 'px');
-    txt.style.setProperty('--dy', (-70 - Math.random() * 40) + 'px');
-    txt.style.left = (50 + (Math.random() * 12 - 6)) + '%';
+    txt.style.left = x + 'px'; txt.style.top = y + 'px';
+    txt.style.setProperty('--dx', (Math.random() * 36 - 18) + 'px');
+    txt.style.setProperty('--dy', (-64 - Math.random() * 26) + 'px');
     p.appendChild(txt);
-    setTimeout(() => txt.remove(), 900);
+    setTimeout(() => txt.remove(), 1100);
     const n = kind === 'crit' ? 9 : kind === 'double' ? 6 : 4;
     const cls = effect === 'e-sparks' ? 'fx-spark' : effect === 'e-stars' ? 'fx-star' : 'fx-coin';
     for (let i = 0; i < n; i++) {
@@ -432,21 +435,21 @@
   }
 
   // ---------- тап ----------
-  function doTap() {
+  function doTap(pt) {
     const crit = Math.random() < state.critChance;
     const dbl = !crit && Math.random() < comboChance();
     const gain = perTap() * (crit ? 7 : dbl ? 2 : 1) * heatMult();
     earn(gain); state.taps++;
     if (crit) state.crits++;
     addHeat(8);
-    spawnTapFx(crit ? 'crit' : dbl ? 'double' : '', gain);
+    spawnTapFx(crit ? 'crit' : dbl ? 'double' : '', gain, pt);
     haptic(crit ? 'crit' : 'tap');
     tickSound(crit ? 760 : dbl ? 640 : 480 + Math.random() * 60);
     renderPlay();
   }
   const tapBtn = $('tapBtn');
   // один тап = одно нажатие; удержание ничего не даёт
-  tapBtn.addEventListener('pointerdown', e => { e.preventDefault(); doTap(); });
+  tapBtn.addEventListener('pointerdown', e => { e.preventDefault(); doTap({ x: e.clientX, y: e.clientY }); });
   tapBtn.addEventListener('contextmenu', e => e.preventDefault());
   tapBtn.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); doTap(); } });
 
@@ -476,8 +479,6 @@
     $('statPerHour').textContent = numC(perHour());
     $('statCrit').textContent = Math.round(state.critChance * 100) + '%';
     const heat = Math.round(state.heat);
-    $('heatFill').style.width = heat + '%';
-    $('btnStage').style.setProperty('--heat', heat);
     $('btnStage').classList.toggle('hot', heat >= 100);
     $('heatTrack').classList.toggle('full', heat >= 100);
     $('heatWrap').classList.toggle('warm', heat > 0);
@@ -874,11 +875,27 @@
   }
   let tickN = 0;
   setInterval(() => {
-    tickHeat(0.25); renderPlay();
+    if (document.hidden) tickHeat(0.25);
+    renderPlay();
     if (++tickN % 4) return;
     passiveTick(false); trackDay(); checkAchievements(); render(false);
   }, 250);
   setInterval(save, 5000);
+  // Heat: плавное остывание каждый кадр, а кольцо и полоска мягко догоняют реальное значение
+  let heatShown = state.heat, lastFrame = performance.now();
+  (function heatFrame(now) {
+    const dt = Math.min(0.1, (now - lastFrame) / 1000); lastFrame = now;
+    tickHeat(dt);
+    heatShown += (state.heat - heatShown) * (1 - Math.exp(-dt * 9));
+    if (Math.abs(state.heat - heatShown) < 0.05) heatShown = state.heat;
+    const v = heatShown.toFixed(2);
+    if (v !== heatFrame.last) {
+      heatFrame.last = v;
+      $('heatFill').style.width = v + '%';
+      $('btnStage').style.setProperty('--heat', v);
+    }
+    requestAnimationFrame(heatFrame);
+  })(lastFrame);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) { passiveTick(true); render(true); }
     else { state.lastSeen = Date.now(); save(); }
