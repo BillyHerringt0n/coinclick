@@ -130,10 +130,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 
 .particles{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .p-fx{position:absolute;z-index:3;font-weight:900;font-size:26px;letter-spacing:-.02em;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums;
-  text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 2px rgba(0,0,0,.6),0 0 16px rgba(var(--acc),.9);animation:pFly 1s cubic-bezier(.2,.8,.3,1) forwards}
+  text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 2px rgba(0,0,0,.6),0 0 16px rgba(var(--acc),.9);animation:pFly 1.5s cubic-bezier(.22,.7,.3,1) forwards;will-change:transform,opacity}
 .p-fx.crit{color:var(--gold);font-size:29px;text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 2px rgba(0,0,0,.6),0 0 18px rgba(245,196,81,.9)}
 .p-fx.double{color:#fff;font-size:26px}
-@keyframes pFly{0%{transform:translate(-50%,-50%) scale(.7);opacity:1}12%{transform:translate(-50%,-80%) scale(1.15);opacity:1}55%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.95);opacity:0}}
+/* появление с лёгким «поп», медленный подъём, мягкое растворение с размытием */
+@keyframes pFly{
+  0%{transform:translate(-50%,-30%) scale(.55);opacity:0;filter:blur(2px)}
+  12%{transform:translate(-50%,-60%) scale(1.12);opacity:1;filter:blur(0)}
+  22%{transform:translate(-50%,-66%) scale(1)}
+  60%{opacity:1;filter:blur(0)}
+  100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.92);opacity:0;filter:blur(3px)}}
 .fx-coin{position:absolute;left:50%;top:50%;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 34% 30%,var(--coin-hi),var(--coin));box-shadow:0 0 8px rgba(0,0,0,.3);animation:burst .75s cubic-bezier(.15,.8,.4,1) forwards}
 @keyframes burst{0%{transform:translate(-50%,-50%) scale(.5);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.5);opacity:0}}
 .fx-spark{position:absolute;left:50%;top:50%;width:3px;height:16px;border-radius:2px;background:linear-gradient(to top,transparent,var(--red2) 45%,#fff);animation:sparkFly .6s cubic-bezier(.15,.8,.4,1) forwards}
@@ -388,4 +394,5 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 
 /* ---------- off switches ---------- */
 body.no-anim .aura,body.no-anim .btn-sweep,body.no-anim .button-stage.hot .heat-ring,body.no-anim .daily-cell.today,body.no-anim .heat-track.full .heat-glow{animation:none}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* «уменьшить движение» в системе: выключаем только фоновые зацикленные эффекты, отклик на тап остаётся */
+@media (prefers-reduced-motion:reduce){.aura,.btn-sweep,.button-stage.hot .heat-ring,.daily-cell.today,.heat-track.full .heat-glow{animation:none}}

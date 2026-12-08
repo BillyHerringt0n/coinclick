@@ -392,16 +392,18 @@
   // ---------- эффекты ----------
   function spawnTapFx(kind, gain, pt) {
     const p = $('particles');
-    // «+0,1» вылетает из точки нажатия (с клавиатуры — из центра)
-    const r = p.getBoundingClientRect();
-    const x = pt ? pt.x - r.left : r.width / 2, y = pt ? pt.y - r.top : r.height / 2;
+    // сумма всплывает в верхней части кнопки (не под пальцем): слева, если нажали справа, и наоборот
+    const r = p.getBoundingClientRect(), cx = r.width / 2, cy = r.height / 2;
+    const side = pt ? (pt.x - r.left < cx ? 1 : -1) : (Math.random() < 0.5 ? -1 : 1);
+    const x = cx + side * (18 + Math.random() * 42), y = cy - 30 - Math.random() * 34;
     const txt = el('span', 'p-fx' + (kind ? ' ' + kind : ''));
     txt.textContent = (kind === 'crit' ? 'КРИТ +' : kind === 'double' ? '×2 +' : '+') + numC(gain);
     txt.style.left = x + 'px'; txt.style.top = y + 'px';
-    txt.style.setProperty('--dx', (Math.random() * 36 - 18) + 'px');
-    txt.style.setProperty('--dy', (-64 - Math.random() * 26) + 'px');
+    txt.style.setProperty('--dx', (side * (6 + Math.random() * 14)) + 'px');
+    txt.style.setProperty('--dy', (-58 - Math.random() * 22) + 'px');
     p.appendChild(txt);
-    setTimeout(() => txt.remove(), 1100);
+    txt.addEventListener('animationend', () => txt.remove());
+    setTimeout(() => txt.remove(), 1700);
     const n = kind === 'crit' ? 9 : kind === 'double' ? 6 : 4;
     const cls = effect === 'e-sparks' ? 'fx-spark' : effect === 'e-stars' ? 'fx-star' : 'fx-coin';
     for (let i = 0; i < n; i++) {
