@@ -281,6 +281,12 @@
       if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
       if (tg.setHeaderColor) tg.setHeaderColor('#0b0b0e');
       if (tg.setBackgroundColor) tg.setBackgroundColor('#0b0b0e');
+      const applyVH = () => {
+        const h = tg.viewportStableHeight || tg.viewportHeight;
+        if (h) document.documentElement.style.setProperty('--app-h', h + 'px');
+      };
+      applyVH();
+      if (tg.onEvent) tg.onEvent('viewportChanged', applyVH);
     } catch (_) {}
   }
   function haptic(kind) {
@@ -421,10 +427,15 @@
   // золотой дождь идёт, пока Heat держится на максимуме дольше RAIN_AFTER секунд
   const RAIN_AFTER = 3, RAIN_HEAT = 95;
   let hotFor = 0, rainAcc = 0;
+  let coinTpl = null;
   function dropCoin() {
     const rain = $('rain');
-    if (rain.childElementCount > 40) return;
-    const c = el('span', 'r-coin');
+    if (rain.childElementCount >= 24) return;
+    if (!coinTpl) {
+      coinTpl = el('span', 'r-coin');
+      coinTpl.innerHTML = `<span class="r-spin"><i class="r-edge e1"></i><i class="r-edge e2"></i><i class="r-edge e3"></i><span class="r-side back">${logoSvg()}</span><span class="r-side front">${logoSvg()}</span></span>`;
+    }
+    const c = coinTpl.cloneNode(true);
     const t = 1.6 + Math.random() * 1.1;
     c.style.left = (Math.random() * 92) + '%';
     c.style.setProperty('--t', t.toFixed(2) + 's');
@@ -433,7 +444,6 @@
     c.style.setProperty('--sway', (Math.random() * 60 - 30).toFixed(0) + 'px');
     c.style.setProperty('--r0', (Math.random() * 40 - 20).toFixed(0) + 'deg');
     c.style.setProperty('--r1', (Math.random() * 120 - 60).toFixed(0) + 'deg');
-    c.innerHTML = `<span class="r-spin"><i class="r-edge e1"></i><i class="r-edge e2"></i><i class="r-edge e3"></i><i class="r-edge e4"></i><span class="r-side back">${logoSvg()}</span><span class="r-side front">${logoSvg()}</span></span>`;
     c.addEventListener('animationend', e => { if (e.target === c) c.remove(); });
     rain.appendChild(c);
     setTimeout(() => c.remove(), t * 1000 + 300);
@@ -442,7 +452,7 @@
     hotFor = state.heat >= RAIN_HEAT ? hotFor + dt : 0;
     if (hotFor < RAIN_AFTER || !state.anim || screen !== 'play') return;
     rainAcc += dt;
-    while (rainAcc >= 0.12) { rainAcc -= 0.12; dropCoin(); }
+    while (rainAcc >= 0.15) { rainAcc -= 0.15; dropCoin(); }
   }
 
   // ---------- тап ----------

@@ -13,12 +13,12 @@
   --coin-hi:#ffe08a; --coin:#e8a920; --coin-lo:#a86f00; --coin-ink:#5c3c00; --coin-sym:#f5c451;
 }
 html,body{margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Inter,sans-serif;background:var(--bg);color:var(--txt);min-height:100dvh;user-select:none;-webkit-user-select:none;overflow:hidden;-webkit-font-smoothing:antialiased}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Inter,sans-serif;background:var(--bg);color:var(--txt);height:var(--app-h,100dvh);min-height:var(--app-h,100dvh);user-select:none;-webkit-user-select:none;overflow:hidden;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-offset:2px}
 .i{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .logo{display:block;width:1em;height:1em}
-.app{max-width:430px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;position:relative;
+.app{max-width:430px;height:var(--app-h,100dvh);margin:0 auto;display:flex;flex-direction:column;position:relative;
   background:radial-gradient(120% 55% at 50% 0%,rgba(var(--acc),.11) 0%,var(--bg) 58%)}
 
 /* ---------- topbar ---------- */
@@ -148,21 +148,23 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 @keyframes starFly{0%{transform:translate(-50%,-50%) scale(.3) rotate(0);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(180deg);opacity:0}}
 
 /* золотой дождь: только в колонке приложения, монеты со знаком ₵, гуртом и переворотом в полёте */
-.rain{position:fixed;top:0;bottom:0;left:50%;width:100%;max-width:430px;transform:translateX(-50%);z-index:30;pointer-events:none;overflow:hidden;perspective:600px}
+.rain{position:fixed;top:0;bottom:0;left:50%;width:100%;max-width:430px;transform:translateX(-50%);z-index:30;pointer-events:none;overflow:hidden;contain:strict}
 /* монета — объёмная: лицевая и обратная сторона + несколько слоёв гурта между ними, чтобы при повороте была видна толщина */
-.rain .r-coin{position:absolute;top:-30px;width:calc(18px * var(--s,1));height:calc(18px * var(--s,1));perspective:140px;animation:rFall var(--t) cubic-bezier(.45,.05,.75,1) forwards}
+.rain .r-coin{position:absolute;top:-30px;width:calc(18px * var(--s,1));height:calc(18px * var(--s,1));perspective:140px;will-change:transform,opacity;animation:rFall var(--t) cubic-bezier(.45,.05,.75,1) forwards}
 .r-spin{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;animation:rFlip var(--f,1.2s) linear infinite}
 .r-side,.r-edge{position:absolute;inset:0;border-radius:50%}
 .r-edge{background:linear-gradient(90deg,var(--coin-lo),var(--coin) 45%,var(--coin-lo));box-shadow:0 0 0 .5px rgba(0,0,0,.25)}
-.r-edge.e1{transform:translateZ(-1.2px)}.r-edge.e2{transform:translateZ(-.4px)}.r-edge.e3{transform:translateZ(.4px)}.r-edge.e4{transform:translateZ(1.2px)}
+.r-edge.e1{transform:translateZ(-.8px)}.r-edge.e2{transform:translateZ(0)}.r-edge.e3{transform:translateZ(.8px)}
 .r-side{display:grid;place-items:center;color:color-mix(in srgb,var(--coin-lo) 85%,#000);
   background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.75) 0,rgba(255,255,255,0) 26%),radial-gradient(circle at 42% 36%,var(--coin-hi),var(--coin) 55%,var(--coin-lo) 100%);
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--coin-lo) 90%,#000),inset 0 0 0 2px color-mix(in srgb,var(--coin-hi) 80%,transparent),inset 0 -2px 3px rgba(0,0,0,.25);
-  animation:rShade var(--f,1.2s) linear infinite}
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--coin-lo) 90%,#000),inset 0 0 0 2px color-mix(in srgb,var(--coin-hi) 80%,transparent),inset 0 -2px 3px rgba(0,0,0,.25)}
+/* затемнение при повороте — через opacity (дёшево, без перерисовки), а не filter */
+.r-side::after{content:"";position:absolute;inset:0;border-radius:50%;background:#000;opacity:0;animation:rShade var(--f,1.2s) linear infinite}
+.r-side.back::after{animation-delay:calc(var(--f,1.2s) / -2)}
 .r-side.front{transform:translateZ(1.6px)}
-.r-side.back{transform:rotateY(180deg) translateZ(1.6px);animation-delay:calc(var(--f,1.2s) / -2)}
-.r-side .logo{width:56%;height:56%;filter:drop-shadow(0 .6px 0 rgba(255,255,255,.55))}
-@keyframes rShade{0%,100%{filter:brightness(1.12)}25%,75%{filter:brightness(.82)}50%{filter:brightness(.7)}}
+.r-side.back{transform:rotateY(180deg) translateZ(1.6px)}
+.r-side .logo{width:56%;height:56%}
+@keyframes rShade{0%,100%{opacity:0}25%,75%{opacity:.18}50%{opacity:.3}}
 @keyframes rFall{0%{transform:translate(0,0) rotate(var(--r0,0deg));opacity:0}8%{opacity:1}82%{opacity:1}100%{transform:translate(var(--sway,0px),calc(100dvh + 80px)) rotate(var(--r1,40deg));opacity:0}}
 @keyframes rFlip{from{transform:rotateX(22deg) rotateY(0)}to{transform:rotateX(22deg) rotateY(360deg)}}
 
@@ -483,3 +485,29 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 body.no-anim .aura,body.no-anim .btn-sweep,body.no-anim .button-stage.hot .heat-ring,body.no-anim .daily-cell.today,body.no-anim .heat-track.full .heat-glow{animation:none}
 /* «уменьшить движение» в системе: выключаем только фоновые зацикленные эффекты, отклик на тап остаётся */
 @media (prefers-reduced-motion:reduce){.aura,.btn-sweep,.button-stage.hot .heat-ring,.daily-cell.today,.heat-track.full .heat-glow{animation:none}}
+/* ---------- короткие экраны: всё главное меню помещается без скролла ---------- */
+@media (max-height:700px){
+  #screen-play.active{padding-bottom:10px}
+  .balance-line{margin-top:2px;gap:5px}
+  .heat-wrap{margin-top:8px;padding:8px 13px}
+  .heat-caption{display:none}
+  .button-stage{height:176px}
+  .button-stage>.aura,.button-stage>.ring,.button-stage>.heat-ring,.button-stage>.main-btn{zoom:.7}
+  .tap-stats{margin-top:6px}
+  .withdraw-btn{margin-top:8px;padding:13px}
+  .disclaimer{margin-top:6px;font-size:10px;line-height:1.35}
+}
+@media (max-height:600px){
+  .balance-main{font-size:32px}
+  .balance-fiat{padding:2px 11px;font-size:12px}
+  .button-stage{height:146px}
+  .button-stage>.aura,.button-stage>.ring,.button-stage>.heat-ring,.button-stage>.main-btn{zoom:.58}
+  .tap-stats{padding:7px 0}
+  .withdraw-btn{padding:11px}
+}
+@media (max-height:570px){
+  .heat-wrap{margin-top:6px;padding:7px 12px}
+  .button-stage{height:128px}
+  .button-stage>.aura,.button-stage>.ring,.button-stage>.heat-ring,.button-stage>.main-btn{zoom:.5}
+  .disclaimer{margin-top:4px}
+}

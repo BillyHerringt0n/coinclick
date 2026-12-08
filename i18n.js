@@ -297,6 +297,7 @@
   const TOK = /@\w+|[+\-−×x]?\d(?:[\d.,]*\d)?(?:\s?[KMBT](?![A-Za-zÀ-ÿА-яЁё]))?%?/g;
   const QUOTE = /[«“„]([^«»“”„]*)[»”“]/g;
   const SEPS = [' · ', ': ', ' — ', '. '];
+  const SUFFIX = /^([\s\S]*?\S)(\s*(?:\([^()А-яЁё]*\)|[✓✔!?.…:]+))$/;
 
   // разбор строки на «скелет» (ключ словаря), числа и цитаты
   function skel(s) {
@@ -342,6 +343,12 @@
     if (!core || !CYR.test(core)) return core;
     const whole = lookup(core);
     if (whole != null) return whole;
+    // хвост без кириллицы — « ✓», « (4/6)», «!» — отделяем и переводим остальное
+    const sm = core.match(SUFFIX);
+    if (sm) {
+      const inner = translateCore(sm[1]);
+      if (!CYR.test(inner)) return inner + sm[2];
+    }
     for (const sep of SEPS) {
       if (core.includes(sep)) {
         const parts = core.split(sep);
