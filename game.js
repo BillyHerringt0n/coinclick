@@ -869,21 +869,28 @@
   // и никуда не отправляются. Реальных выплат нет — финальный шаг ведёт к менеджеру.
   const MAX_RECIPIENTS = 3;
   let wdSel = -1, wdAmt = '';
+  // фирменные цвета + монограмма (стилизованный значок, не копия логотипа банка)
   const BANKS = [
-    { name: 'Raiffeisen', badge: 'R', color: '#d81f2a' },
+    { name: 'Raiffeisen', badge: 'R', color: '#e30613' },
     { name: 'UBS', badge: 'UBS', color: '#e4002b' },
-    { name: 'Revolut', badge: 'R', color: '#1c1c22' },
-    { name: 'PostFinance', badge: 'P', color: '#fc0', ink: '#1a1a1a' },
-    { name: 'Zürcher Kantonalbank', badge: 'ZKB', color: '#003da5' },
-    { name: 'BCV', badge: 'BCV', color: '#00843d' },
-    { name: 'Migros Bank', badge: 'M', color: '#f60' },
-    { name: 'Credit Suisse', badge: 'CS', color: '#0b2a4a' },
-    { name: 'Swissquote', badge: 'SQ', color: '#e2001a' }
+    { name: 'Revolut', badge: 'R', color: '#191c2b' },
+    { name: 'PostFinance', badge: 'P', color: '#ffcc00', ink: '#1a1a1a' },
+    { name: 'Zürcher Kantonalbank', badge: 'ZKB', color: '#0a4ea2' },
+    { name: 'BCV', badge: 'BCV', color: '#0a8f3c' },
+    { name: 'Migros Bank', badge: 'M', color: '#ff6a00' },
+    { name: 'Yuh', badge: 'Y', color: '#12b5a8' },
+    { name: 'Swissquote', badge: 'SQ', color: '#e2001a' },
+    { name: 'Neon', badge: 'N', color: '#ff2e63' },
+    { name: 'Bank Cler', badge: 'C', color: '#00a3b4' },
+    { name: 'Luzerner Kantonalbank', badge: 'LUKB', color: '#1f4e79' },
+    { name: 'Banque Cantonale de Genève', badge: 'BCGE', color: '#6b2c6b' },
+    { name: 'Berner Kantonalbank', badge: 'BEKB', color: '#d2a000', ink: '#1a1a1a' }
   ];
   const parseC = v => { const n = parseFloat(String(v).replace(',', '.').replace(/[^\d.]/g, '')); return isFinite(n) ? n : 0; };
   const bankOf = n => BANKS.find(b => b.name === n) || null;
   const mask = s => { s = String(s || '').replace(/\s+/g, ''); return s.length > 4 ? '•••• ' + s.slice(-4) : s; };
-  function badgeStyle(b) { return b ? ('background:' + b.color + (b.ink ? ';color:' + b.ink : '')) : 'background:var(--red3)'; }
+  function badgeStyle(b) { return b ? ('--bc:' + b.color + (b.ink ? ';--bc-ink:' + b.ink : '')) : '--bc:var(--red3)'; }
+  const bankBadge = b => '<span class="wd-badge" data-len="' + b.badge.length + '" style="' + badgeStyle(b) + '">' + b.badge + '</span>';
 
   function openWithdraw() {
     const node = el('div');
@@ -898,9 +905,9 @@
         const row = el('button', 'wd-rcp' + (wdSel === i ? ' sel' : ''));
         const b = r.method === 'bank' ? bankOf(r.bank) : null;
         const badge = el('span', 'wd-badge');
-        if (r.method === 'twint') { badge.style.cssText = 'background:#111'; badge.innerHTML = ic('phone'); }
-        else if (b) { badge.style.cssText = badgeStyle(b); badge.textContent = b.badge; }
-        else { badge.style.cssText = 'background:var(--red3)'; badge.innerHTML = ic('bank'); }
+        if (r.method === 'twint') { badge.style.cssText = '--bc:#111'; badge.innerHTML = ic('phone'); }
+        else if (b) { badge.style.cssText = badgeStyle(b); badge.dataset.len = b.badge.length; badge.textContent = b.badge; }
+        else { badge.style.cssText = '--bc:var(--red3)'; badge.innerHTML = ic('bank'); }
         const sub = r.method === 'twint' ? 'TWINT · ' + mask(r.phone) : esc(r.bank) + ' · ' + mask(r.iban);
         const body = el('div', 'wd-rbody'); body.innerHTML = '<b>' + esc(r.name) + '</b><span>' + sub + '</span>';
         const del = el('span', 'wd-del'); del.innerHTML = ic('x');
@@ -953,10 +960,10 @@
     const node = el('div');
     node.insertAdjacentHTML('beforeend', '<p>Банковский счёт или TWINT</p>');
     const bank = el('button', 'wd-method');
-    bank.innerHTML = '<span class="wd-badge" style="background:var(--red3)">' + ic('bank') + '</span><div><b>Банковский счёт</b><span>Выбрать банк и ввести IBAN</span></div>' + ic('chevron', 'chev');
+    bank.innerHTML = '<span class="wd-badge" style="--bc:var(--red3)">' + ic('bank') + '</span><div><b>Банковский счёт</b><span>Выбрать банк и ввести IBAN</span></div>' + ic('chevron', 'chev');
     bank.addEventListener('click', () => openBankSelect(i));
     const twint = el('button', 'wd-method');
-    twint.innerHTML = '<span class="wd-badge" style="background:#111">' + ic('phone') + '</span><div><b>TWINT</b><span>Получатель по номеру телефона</span></div>' + ic('chevron', 'chev');
+    twint.innerHTML = '<span class="wd-badge" style="--bc:#111">' + ic('phone') + '</span><div><b>TWINT</b><span>Получатель по номеру телефона</span></div>' + ic('chevron', 'chev');
     twint.addEventListener('click', () => openAddRecipient(i, { method: 'twint' }));
     node.append(bank, twint);
     openSheet('Выберите способ вывода', node, [{ label: 'Отмена', fn: openWithdraw }], 'wallet');
@@ -974,12 +981,12 @@
       if (!f.length) box.insertAdjacentHTML('beforeend', '<div class="wd-hint" style="padding:8px 2px">Ничего не найдено</div>');
       f.forEach(b => {
         const row = el('button', 'wd-bank');
-        row.innerHTML = '<span class="wd-badge" style="' + badgeStyle(b) + '">' + b.badge + '</span><span>' + b.name + '</span>' + ic('chevron', 'chev');
+        row.innerHTML = bankBadge(b) + '<span>' + b.name + '</span>' + ic('chevron', 'chev');
         row.addEventListener('click', () => openAddRecipient(i, { method: 'bank', bank: b.name }));
         box.appendChild(row);
       });
       const other = el('button', 'wd-bank other');
-      other.innerHTML = '<span class="wd-badge" style="background:var(--card);color:var(--txt2)">' + ic('bank') + '</span><span>Другой банк<small>Банк не найден? Выбери здесь</small></span>' + ic('chevron', 'chev');
+      other.innerHTML = '<span class="wd-badge" style="background:var(--card2);color:var(--txt2)">' + ic('bank') + '</span><span>Другой банк<small>Банк не найден? Выбери здесь</small></span>' + ic('chevron', 'chev');
       other.addEventListener('click', () => openAddRecipient(i, { method: 'bank', bank: 'Другой банк' }));
       box.appendChild(other);
     }
@@ -991,8 +998,8 @@
   function openAddRecipient(i, info) {
     const node = el('div');
     const chip = el('div', 'wd-chip');
-    if (info.method === 'twint') chip.innerHTML = '<span class="wd-badge" style="background:#111">' + ic('phone') + '</span><b>TWINT</b>';
-    else { const b = bankOf(info.bank); chip.innerHTML = '<span class="wd-badge" style="' + badgeStyle(b) + '">' + (b ? b.badge : ic('bank')) + '</span><b>' + esc(info.bank) + '</b>'; }
+    if (info.method === 'twint') chip.innerHTML = '<span class="wd-badge" style="--bc:#111">' + ic('phone') + '</span><b>TWINT</b>';
+    else { const b = bankOf(info.bank); chip.innerHTML = (b ? bankBadge(b) : '<span class="wd-badge" style="--bc:var(--red3)">' + ic('bank') + '</span>') + '<b>' + esc(info.bank) + '</b>'; }
     node.appendChild(chip);
     const nf = el('div', 'wd-field');
     nf.innerHTML = '<label>Имя получателя</label><input id="wdName" type="text" placeholder="Hans Muster" maxlength="60" autocomplete="off">';
@@ -1029,7 +1036,7 @@
   function openWithdrawFinal(amountC) {
     const r = state.recipients[wdSel], internal = Math.round(amountC * 10);
     const sub = !r ? '' : (r.method === 'twint' ? 'TWINT · ' + mask(r.phone) : esc(r.bank) + ' · ' + mask(r.iban));
-    const body = '<div class="wd-chip" style="margin-bottom:10px"><span class="wd-badge" style="background:var(--red3)">' + ic('landmark') + '</span><b>' + numC(internal) + ' ¢ · ' + fmtCHF(internal) + '</b></div>'
+    const body = '<div class="wd-chip" style="margin-bottom:10px"><span class="wd-badge" style="--bc:var(--red3)">' + ic('landmark') + '</span><b>' + numC(internal) + ' ¢ · ' + fmtCHF(internal) + '</b></div>'
       + (r ? '<div class="wd-chip"><div class="wd-rbody"><b style="display:block;font-size:13.5px">' + esc(r.name) + '</b><span style="display:block;font-size:11.5px;color:var(--txt3)">' + sub + '</span></div></div>' : '')
       + '<p>Приём заявок на вывод скоро откроется — мы готовим вывод к запуску. Чтобы вывести средства сейчас, свяжитесь с менеджером.</p>'
       + '<div class="wd-note">' + ic('info') + '<span>Монеты — игровая валюта. Выплаты пока не производятся, данные счёта хранятся только на этом устройстве.</span></div>';
