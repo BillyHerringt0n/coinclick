@@ -63,7 +63,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 .coin-ico .logo,.price-coin .logo{width:100%;height:100%}
 .coin-ico.sm{width:19px;height:19px;filter:none}
 .price-coin{display:inline-grid;width:15px;height:15px;color:var(--coin-sym);flex-shrink:0}
-.up-buy.can .price-coin,.skin-btn.can .price-coin{color:#fff}
+.up-buy.can .price-coin,.skin-btn.can .price-coin{color:var(--red2);filter:drop-shadow(0 0 6px rgba(var(--acc),.6))}
 
 /* ---------- play ---------- */
 #screen-play.active{display:flex;flex-direction:column;min-height:100%}
@@ -167,7 +167,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 .up-buy{flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:6px;min-width:80px;background:var(--card2);border:1px solid var(--line2);border-radius:10px;padding:9px 11px;font-weight:800;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--txt3);transition:transform .1s}
 .up-buy .i{width:16px;height:16px}
 .up-buy em{font-style:normal;font-size:10px;opacity:.8}
-.up-buy.can{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(var(--acc),.28)}
+.up-buy.can{background:linear-gradient(180deg,rgba(var(--acc),.2),rgba(var(--acc),.08));border-color:rgba(var(--acc),.55);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 16px rgba(var(--acc),.16)}
+.up-buy.can:active{background:rgba(var(--acc),.3)}
 .up-buy.go{color:var(--txt)}
 .up-buy:active:not(:disabled){transform:scale(.95)}
 .up-buy:disabled{cursor:default}
@@ -263,9 +264,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 .skin-sub{font-size:10px;color:var(--txt3);margin-top:-4px}
 .skin-btn{width:100%;border-radius:10px;padding:9px;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:2px;transition:transform .1s}
 .skin-btn.buy{background:var(--card2);border:1px solid var(--line2);color:var(--txt2)}
-.skin-btn.can{background:var(--grad);border-color:transparent;color:#fff}
+.skin-btn.can{background:linear-gradient(180deg,rgba(var(--acc),.2),rgba(var(--acc),.08));border:1px solid rgba(var(--acc),.55);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 16px rgba(var(--acc),.16)}
+.skin-btn.can:active{background:rgba(var(--acc),.3)}
 .skin-btn:active:not(:disabled){transform:scale(.97)}
-.skin-btn.equipped-btn{background:rgba(var(--acc),.12);color:var(--red2);border:1px solid rgba(var(--acc),.35)}
+.skin-btn.equipped-btn{background:transparent;color:var(--red2);border:1px solid var(--line)}
 .skin-btn:disabled{cursor:default}
 .skin-btn.buy:disabled{opacity:.6}
 
