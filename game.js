@@ -22,6 +22,7 @@
   const PRESTIGE_MAX = 10;
   const DAY = 864e5;
 
+  const tr = s => (window.I18N ? window.I18N.t(s) : s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ic = (name, cls = '') => `<svg class="i ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
   const logoSvg = () => '<svg class="logo" aria-hidden="true"><use href="#logo"/></svg>';
@@ -110,13 +111,13 @@
     { id: 't5', name: 'Разогреть Heat до 100%', icon: 'flame', reward: 800, goal: 1, prog: s => s.heatCount, go: () => go('play') },
     { id: 't6', name: 'Открыть первый бизнес', icon: 'landmark', reward: 2000, goal: 1, prog: s => sumVals(s.businesses), go: () => { go('finance'); setFinSub('portfolio'); } },
     { id: 't7', name: 'Пригласить друга', icon: 'users', reward: 1000, goal: 1, prog: s => s.shares, go: () => invite() },
-    { id: 't8', name: 'Сделать 1 000 тапов', icon: 'target', reward: 5000, goal: 1000, prog: s => s.taps, go: () => go('play') }
+    { id: 't8', name: 'Сделать 1.000 тапов', icon: 'target', reward: 5000, goal: 1000, prog: s => s.taps, go: () => go('play') }
   ];
 
   const ACH = [
     { id: 'tap1', icon: 'pointer', name: 'Первые шаги', desc: 'Сделай 100 тапов', m: 'taps', goal: 100, reward: 200 },
-    { id: 'tap2', icon: 'pointer', name: 'Быстрые пальцы', desc: 'Сделай 1 000 тапов', m: 'taps', goal: 1000, reward: 1000 },
-    { id: 'tap3', icon: 'hand', name: 'Машина для тапов', desc: 'Сделай 10 000 тапов', m: 'taps', goal: 10000, reward: 10000 },
+    { id: 'tap2', icon: 'pointer', name: 'Быстрые пальцы', desc: 'Сделай 1.000 тапов', m: 'taps', goal: 1000, reward: 1000 },
+    { id: 'tap3', icon: 'hand', name: 'Машина для тапов', desc: 'Сделай 10.000 тапов', m: 'taps', goal: 10000, reward: 10000 },
     { id: 'earn1', icon: 'coins', name: 'Первый капитал', desc: 'Заработай 1.000 ¢', m: 'earned', goal: 1e4, reward: 1000 },
     { id: 'earn2', icon: 'coins', name: 'Сотня тысяч', desc: 'Заработай 10.000 ¢', m: 'earned', goal: 1e5, reward: 5000 },
     { id: 'earn3', icon: 'crown', name: 'Миллионер', desc: 'Заработай 1.000.000 ¢', m: 'earned', goal: 1e7, reward: 50000 },
@@ -476,6 +477,8 @@
     $('statCrit').textContent = Math.round(state.critChance * 100) + '%';
     const heat = Math.round(state.heat);
     $('heatFill').style.width = heat + '%';
+    $('btnStage').style.setProperty('--heat', heat);
+    $('btnStage').classList.toggle('hot', heat >= 100);
     $('heatTrack').classList.toggle('full', heat >= 100);
     $('heatWrap').classList.toggle('warm', heat > 0);
     $('heatWrap').classList.toggle('hot', heat >= 100);
@@ -659,7 +662,7 @@
     try { navigator.clipboard.writeText(text).then(() => toast('Ссылка скопирована'), fallback); } catch (_) { fallback(); }
   }
   function invite() {
-    const link = inviteLink(), text = 'Играй в CoinClick — тапай, качай бизнесы и собирай скины!';
+    const link = inviteLink(), text = tr('Играй в CoinClick — тапай, качай бизнесы и собирай скины!');
     state.shares++; save(); render(true);
     if (inTG) { openLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text)); return; }
     if (navigator.share) { navigator.share({ title: 'CoinClick', text, url: link }).catch(() => {}); return; }
@@ -884,6 +887,18 @@
 
   initTelegram();
   fillAvatar($('avatarFace')); fillAvatar($('pAvatar'));
+  // ---------- язык ----------
+  function renderLang() {
+    const seg = $('langSeg'); if (!seg || !window.I18N) return;
+    seg.replaceChildren(...I18N.LANGS.map(l => {
+      const b = el('button'); b.textContent = I18N.LABELS[l]; b.dataset.lang = l;
+      if (l === state.lang) b.classList.add('active');
+      b.addEventListener('click', () => { state.lang = l; save(); I18N.set(l); renderLang(); haptic('tap'); });
+      return b;
+    }));
+  }
+  if (window.I18N) { if (!I18N.LANGS.includes(state.lang)) state.lang = 'ru'; I18N.set(state.lang); renderLang(); }
+
   applySkins(); applyPrefs(); trackDay(); passiveTick(true);
   go('play');
 })();
