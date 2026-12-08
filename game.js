@@ -9,7 +9,7 @@
   }, window.COINCLICK_CONFIG || {});
 
   const SAVE_KEY = 'coinclick-save-v2';
-  const CHF_PER_COIN = 0.001;       // справочный пересчёт, не деньги
+  const CHF_PER_COIN = 0.0001;      // CHF за 1 ¢ на экране (10.000 ¢ = 1 CHF); справочно, не деньги
   const OFFLINE_CAP_H = 3;          // оффлайн-доход максимум за 3 часа
   const WITHDRAW_MIN = 5000;
   const HEAT_DECAY_PER_S = 9;
@@ -181,10 +181,22 @@
     if (n < 100 && n % 1 > 0.05) return trimZ(n.toFixed(1));
     return String(Math.floor(n));
   };
-  const fmtInt = n => Math.floor(n).toLocaleString('ru-RU').replace(/[\s,]/g, ' ');
+  // числа как на референсе: точка — разряды, запятая — дробь (1.630.022.662,32)
+  const group = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const fmtInt = n => group(String(Math.floor(Number(n) || 0)));
   // 1 внутренняя единица = 0,1 ¢ на экране: тап даёт +0,1, баланс показывается с копейками
   const UNIT = 0.1;
-  const ruDec = (v, d, min = 0) => v.toLocaleString('ru-RU', { minimumFractionDigits: min, maximumFractionDigits: d }).replace(/\s/g, ' ');
+  const ruDec = (v, d, min = 0) => {
+    const [i, f = ''] = (Math.floor(v * 10 ** d + 1e-6) / 10 ** d).toFixed(d).split('.');
+    let frac = f.replace(/0+$/, '');
+    if (frac.length < min) frac = f.slice(0, min);
+    return group(i) + (frac ? ',' + frac : '');
+  };
+  // курс: 10.000 ¢ = 1 CHF (1.630.022.662,32 ¢ → 163.002 CHF)
+  const fmtCHF = n => {
+    const v = (Number(n) || 0) * UNIT * CHF_PER_COIN;
+    return (v >= 1000 ? fmtInt(v) : ruDec(v, 2, 2)) + ' CHF';
+  };
   const fmtC = n => ruDec((Number(n) || 0) * UNIT, 2, 2);
   const numC = n => { const v = (Number(n) || 0) * UNIT; return v >= 1e4 ? num(v).replace('.', ',') : ruDec(v, v < 10 ? 2 : 1); };
   const COIN = '<span class="price-coin"><svg class="logo"><use href="#logo"/></svg></span>';
@@ -427,7 +439,7 @@
   function renderPlay() {
     $('balanceMain').textContent = fmtC(state.coins);
     document.querySelectorAll('.js-bal').forEach(e => { e.textContent = numC(state.coins); });
-    $('balanceFiat').textContent = (state.coins * CHF_PER_COIN).toFixed(2) + ' CHF';
+    $('balanceFiat').textContent = fmtCHF(state.coins);
     $('statPerTap').textContent = '+' + numC(perTap());
     $('statPerHour').textContent = numC(perHour());
     $('statCrit').textContent = Math.round(state.critChance * 100) + '%';
