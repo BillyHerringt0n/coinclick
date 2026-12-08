@@ -13,8 +13,12 @@
   const OFFLINE_CAP_H = 3;          // оффлайн-доход максимум за 3 часа
   const WITHDRAW_MIN = 5000;
   const HEAT_DECAY_PER_S = 9;
-  const LEVEL_BASE = 5000;
-  const PRESTIGE_NEED = 5_000_000;
+  // уровни: каждый следующий требует в 2 раза больше заработка (250 ¢, 750 ¢, 1.750 ¢ …)
+  const LEVEL_BASE = 2000, LEVEL_GROWTH = 2;
+  // престиж: 1.000.000 ¢ за первый забег, дальше порог ×5 (до ~2 трлн ¢ на 10-м)
+  const PRESTIGE_BASE = 1e7, PRESTIGE_GROW = 5;
+  const BIZ_COST_MULT = 1.15;
+  const BIZ_MILESTONES = [25, 50, 100, 200]; // на каждом — доход бизнеса ×2
   const PRESTIGE_MAX = 10;
   const DAY = 864e5;
 
@@ -26,20 +30,25 @@
 
   // ---------- данные ----------
   const UPGRADES = [
-    { id: 'tap', name: 'Сила тапа', icon: 'pointer', desc: '+0,1 к тапу за уровень', base: 20, mult: 1.55, unlockLvl: 1, apply: s => { s.tapPower += 1; } },
-    { id: 'crit', name: 'Критический удар', icon: 'zap', desc: '+2% шанса крита (×7 монет)', base: 150, mult: 1.75, unlockLvl: 2, max: 25, apply: s => { s.critChance += 0.02; } },
-    { id: 'multi', name: 'Комбо', icon: 'hand', desc: '+4% шанса двойного тапа', base: 500, mult: 1.8, unlockLvl: 4, max: 20, apply: s => { s.multitouch += 1; } },
-    { id: 'grip', name: 'Хватка', icon: 'dumbbell', desc: '+15% к силе тапа', base: 1500, mult: 2.1, unlockLvl: 7, apply: s => { s.tapMult += 0.15; } }
+    { id: 'tap', name: 'Сила тапа', icon: 'pointer', desc: '+0,1 к тапу за уровень', base: 20, mult: 1.25, unlockLvl: 1, apply: s => { s.tapPower += 1; } },
+    { id: 'crit', name: 'Критический удар', icon: 'zap', desc: '+2% шанса крита (×7 монет)', base: 150, mult: 1.9, unlockLvl: 2, max: 25, apply: s => { s.critChance += 0.02; } },
+    { id: 'multi', name: 'Комбо', icon: 'hand', desc: '+4% шанса двойного тапа', base: 500, mult: 1.9, unlockLvl: 4, max: 20, apply: s => { s.multitouch += 1; } },
+    { id: 'grip', name: 'Хватка', icon: 'dumbbell', desc: '×1,5 к силе тапа за уровень', base: 5000, mult: 6, unlockLvl: 6, apply: s => { s.tapMult *= 1.5; } },
+    { id: 'sync', name: 'Синергия', icon: 'sparkles', desc: 'Каждый тап: +1% дохода бизнесов в секунду', base: 1e5, mult: 4, unlockLvl: 10, max: 30, apply: s => { s.sync += 1; } }
   ];
   const BUSINESSES = [
-    { id: 'savings', name: 'Сберегательный счёт', icon: 'safe', perHour: 2400, base: 1200, unlockLvl: 2 },
-    { id: 'deposit', name: 'Депозит', icon: 'card', perHour: 6000, base: 4000, unlockLvl: 4 },
-    { id: 'fund', name: 'Инвестфонд', icon: 'trending', perHour: 16800, base: 14000, unlockLvl: 6 },
-    { id: 'bank', name: 'Мини-банк', icon: 'landmark', perHour: 48000, base: 48000, unlockLvl: 8 }
+    { id: 'savings', name: 'Сберегательный счёт', icon: 'safe', perHour: 3600, base: 1200, unlockLvl: 2 },
+    { id: 'deposit', name: 'Депозит', icon: 'card', perHour: 2e4, base: 1.6e4, unlockLvl: 4 },
+    { id: 'fund', name: 'Инвестфонд', icon: 'trending', perHour: 1.8e5, base: 2.3e5, unlockLvl: 6 },
+    { id: 'bank', name: 'Мини-банк', icon: 'landmark', perHour: 1.8e6, base: 3.6e6, unlockLvl: 9 },
+    { id: 'exchange', name: 'Биржа', icon: 'chart', perHour: 2e7, base: 6e7, unlockLvl: 12 },
+    { id: 'holding', name: 'Холдинг', icon: 'coins', perHour: 2.5e8, base: 1.25e9, unlockLvl: 16 },
+    { id: 'fintech', name: 'Финтех-корпорация', icon: 'rocket', perHour: 4e9, base: 3.2e10, unlockLvl: 20 },
+    { id: 'world', name: 'Мировой банк', icon: 'crown', perHour: 8e10, base: 9.6e11, unlockLvl: 25 }
   ];
   const INVESTMENTS = [
-    { id: 'inv1', name: 'Глобальный бонус', icon: 'percent', desc: '+2% ко всему доходу', base: 5000, unlockLvl: 7 },
-    { id: 'inv2', name: 'Сила Heat', icon: 'flame', desc: '+0.1 к множителю Heat', base: 15000, unlockLvl: 9, max: 10 }
+    { id: 'inv1', name: 'Глобальный бонус', icon: 'percent', desc: '+10% ко всему доходу', base: 5e4, mult: 2.2, unlockLvl: 7 },
+    { id: 'inv2', name: 'Сила Heat', icon: 'flame', desc: '+0,1 к множителю Heat', base: 2e5, mult: 2.5, unlockLvl: 9, max: 10 }
   ];
   const THEMES = {
     red: { acc: '229,50,61', red: '#e5323d', red2: '#ff5a63', red3: '#c81f2b', red4: '#7a1d24', hi: '#ff7b83', lo: '#8e161e' },
@@ -84,6 +93,8 @@
   };
   const ALL_SKINS = Object.values(SKINS).flat();
   const DAILY = [100, 200, 300, 500, 800, 1200, 2000];
+  // награда растёт вместе с экономикой: база + (день × 6 минут) дохода бизнесов
+  const dailyReward = i => Math.round(DAILY[i] + perHour() * (i + 1) * 0.1);
   const PROMO = { COINCLICK: 1000, TAPTAP: 2500, HEAT: 1500 };
 
   const TASKS = [
@@ -101,9 +112,10 @@
     { id: 'tap1', icon: 'pointer', name: 'Первые шаги', desc: 'Сделай 100 тапов', m: 'taps', goal: 100, reward: 200 },
     { id: 'tap2', icon: 'pointer', name: 'Быстрые пальцы', desc: 'Сделай 1 000 тапов', m: 'taps', goal: 1000, reward: 1000 },
     { id: 'tap3', icon: 'hand', name: 'Машина для тапов', desc: 'Сделай 10 000 тапов', m: 'taps', goal: 10000, reward: 10000 },
-    { id: 'earn1', icon: 'coins', name: 'Первый капитал', desc: 'Заработай 1 000 ¢', m: 'earned', goal: 1e4, reward: 1000 },
-    { id: 'earn2', icon: 'coins', name: 'Сотня тысяч', desc: 'Заработай 10 000 ¢', m: 'earned', goal: 1e5, reward: 5000 },
-    { id: 'earn3', icon: 'crown', name: 'Миллионер', desc: 'Заработай 1 000 000 ¢', m: 'earned', goal: 1e7, reward: 50000 },
+    { id: 'earn1', icon: 'coins', name: 'Первый капитал', desc: 'Заработай 1.000 ¢', m: 'earned', goal: 1e4, reward: 1000 },
+    { id: 'earn2', icon: 'coins', name: 'Сотня тысяч', desc: 'Заработай 10.000 ¢', m: 'earned', goal: 1e5, reward: 5000 },
+    { id: 'earn3', icon: 'crown', name: 'Миллионер', desc: 'Заработай 1.000.000 ¢', m: 'earned', goal: 1e7, reward: 50000 },
+    { id: 'earn4', icon: 'crown', name: 'Миллиардер', desc: 'Заработай 1.000.000.000 ¢', m: 'earned', goal: 1e10, reward: 5e7 },
     { id: 'lvl1', icon: 'trending', name: 'Растущий', desc: 'Достигни 5 уровня', m: 'level', goal: 5, reward: 1000 },
     { id: 'lvl2', icon: 'trending', name: 'Опытный', desc: 'Достигни 15 уровня', m: 'level', goal: 15, reward: 10000 },
     { id: 'crit1', icon: 'zap', name: 'Меткий', desc: 'Нанеси 50 критов', m: 'crits', goal: 50, reward: 1500 },
@@ -122,9 +134,9 @@
 
   // ---------- состояние ----------
   const freshState = () => ({
-    ver: 2,
+    ver: 3,
     coins: 0, totalEarned: 0, taps: 0,
-    tapPower: 1, critChance: 0, multitouch: 1, tapMult: 1,
+    tapPower: 1, critChance: 0, multitouch: 1, tapMult: 1, sync: 0,
     heat: 0,
     upgrades: {}, businesses: {}, investments: {},
     prestigeMult: 0, prestigeCount: 0, runEarned: 0, bestRun: 0,
@@ -139,7 +151,7 @@
     uid: String(Math.floor(1e6 + Math.random() * 9e6)),
     lastSeen: Date.now()
   });
-  const RUN_KEYS = ['coins', 'tapPower', 'critChance', 'multitouch', 'tapMult', 'heat', 'upgrades', 'businesses', 'investments', 'runEarned'];
+  const RUN_KEYS = ['coins', 'tapPower', 'critChance', 'multitouch', 'tapMult', 'sync', 'heat', 'upgrades', 'businesses', 'investments', 'runEarned'];
 
   let state = freshState();
   load();
@@ -162,7 +174,9 @@
     // миграция со старого формата заданий и скинов
     if (Array.isArray(raw.tasks)) raw.tasks.forEach(t => { if (t && t.done && t.id) s.taskDone[t.id] = true; });
     if ((raw.ver || 1) < 2) s.equipped.coins = 'c-gold';
-    s.ver = 2;
+    // v3: «Хватка» стала множителем ×1,5 за уровень
+    if ((raw.ver || 1) < 3) s.tapMult = Math.pow(1.5, s.upgrades.grip || 0);
+    s.ver = 3;
     s.owned = Array.from(new Set([...freshState().owned, ...s.owned.filter(id => ALL_SKINS.some(x => x.id === id))]));
     for (const cat of Object.keys(SKINS)) {
       if (!s.owned.includes(s.equipped[cat]) || !SKINS[cat].some(x => x.id === s.equipped[cat])) s.equipped[cat] = freshState().equipped[cat];
@@ -175,6 +189,7 @@
   const trimZ = s => s.includes('.') ? s.replace(/0+$/, '').replace(/\.$/, '') : s;
   const num = n => {
     n = Number(n) || 0;
+    if (n >= 1e12) return trimZ((n / 1e12).toFixed(n >= 1e13 ? 0 : 2)) + 'T';
     if (n >= 1e9) return trimZ((n / 1e9).toFixed(n >= 1e10 ? 0 : 2)) + 'B';
     if (n >= 1e6) return trimZ((n / 1e6).toFixed(n >= 1e7 ? 0 : 2)) + 'M';
     if (n >= 1e4) return trimZ((n / 1e3).toFixed(n >= 1e5 ? 0 : 1)) + 'K';
@@ -203,19 +218,24 @@
 
   // ---------- расчёты ----------
   const prestigeFactor = () => 1 + state.prestigeMult / 100;
-  const invIncome = () => 1 + (state.investments.inv1 || 0) * 0.02;
+  const invIncome = () => 1 + (state.investments.inv1 || 0) * 0.10;
+  const bizBoost = lvl => Math.pow(2, BIZ_MILESTONES.filter(m => lvl >= m).length);
+  const nextMilestone = lvl => BIZ_MILESTONES.find(m => lvl < m);
   const heatBonus = () => 0.5 + (state.investments.inv2 || 0) * 0.1;
   const heatMult = () => 1 + Math.min(state.heat, 100) / 100 * heatBonus();
   const comboChance = () => Math.min(0.8, (state.multitouch - 1) * 0.04);
-  const perTap = () => state.tapPower * state.tapMult * prestigeFactor() * invIncome();
-  const perHour = () => BUSINESSES.reduce((h, b) => h + b.perHour * (state.businesses[b.id] || 0), 0) * prestigeFactor() * invIncome();
+  const bizHour = b => { const l = state.businesses[b.id] || 0; return b.perHour * l * bizBoost(l); };
+  const perHour = () => BUSINESSES.reduce((h, b) => h + bizHour(b), 0) * prestigeFactor() * invIncome();
   const perSecond = () => perHour() / 3600;
-  const playerLevel = () => 1 + Math.floor(Math.sqrt(state.totalEarned / LEVEL_BASE));
-  const levelBounds = () => { const l = playerLevel(); return [Math.pow(l - 1, 2) * LEVEL_BASE, Math.pow(l, 2) * LEVEL_BASE]; };
+  const perTap = () => state.tapPower * state.tapMult * prestigeFactor() * invIncome() + perSecond() * state.sync * 0.01;
+  const levelNeed = l => LEVEL_BASE * (Math.pow(LEVEL_GROWTH, l - 1) - 1); // всего заработать для уровня l
+  const playerLevel = () => 1 + Math.floor(Math.log(1 + state.totalEarned / LEVEL_BASE) / Math.log(LEVEL_GROWTH) + 1e-9);
+  const levelBounds = () => { const l = playerLevel(); return [levelNeed(l), levelNeed(l + 1)]; };
   const levelProgress = () => { const [a, b] = levelBounds(); return Math.min(1, Math.max(0, (state.totalEarned - a) / (b - a))); };
   const toNextLevel = () => Math.max(0, levelBounds()[1] - state.totalEarned);
-  const runProgress = () => Math.min(1, state.runEarned / PRESTIGE_NEED);
-  const prestigeGain = () => 5 + state.prestigeCount * 3;
+  const prestigeNeed = () => PRESTIGE_BASE * Math.pow(PRESTIGE_GROW, state.prestigeCount);
+  const runProgress = () => Math.min(1, state.runEarned / prestigeNeed());
+  const prestigeGain = () => 50 * (state.prestigeCount + 1);
   const lvlCost = (base, mult, l) => Math.ceil(base * Math.pow(mult, l));
   function bulk(base, mult, lvl, max, mode = buyMode) {
     const cap = max != null ? Math.max(0, max - lvl) : Infinity;
@@ -230,8 +250,8 @@
     return { n: want, cost };
   }
   const upQuote = u => bulk(u.base, u.mult, state.upgrades[u.id] || 0, u.max);
-  const bizQuote = b => bulk(b.base, 1.42, state.businesses[b.id] || 0, null);
-  const invQuote = i => bulk(i.base, 1.8, state.investments[i.id] || 0, i.max, 'x1');
+  const bizQuote = b => bulk(b.base, BIZ_COST_MULT, state.businesses[b.id] || 0, null);
+  const invQuote = i => bulk(i.base, i.mult, state.investments[i.id] || 0, i.max, 'x1');
   const metric = {
     taps: () => state.taps, earned: () => state.totalEarned, level: () => playerLevel(), crits: () => state.crits,
     heat: () => state.heatCount, purchases: () => state.purchases, biz: () => sumVals(state.businesses),
@@ -437,7 +457,10 @@
 
   // ---------- рендер: игра ----------
   function renderPlay() {
-    $('balanceMain').textContent = fmtC(state.coins);
+    const balTxt = fmtC(state.coins), balEl = $('balanceMain');
+    balEl.textContent = balTxt;
+    // длинные суммы (миллиарды и больше) уменьшаем, чтобы влезали в экран
+    balEl.parentElement.style.fontSize = Math.min(40, Math.floor(520 / (balTxt.length + 2.5))) + 'px';
     document.querySelectorAll('.js-bal').forEach(e => { e.textContent = numC(state.coins); });
     $('balanceFiat').textContent = fmtCHF(state.coins);
     $('statPerTap').textContent = '+' + numC(perTap());
@@ -518,15 +541,15 @@
     const bl = $('bizList'); bl.replaceChildren();
     for (const b of BUSINESSES) {
       const level = state.businesses[b.id] || 0, locked = lvl < b.unlockLvl, q = bizQuote(b);
-      const unit = b.perHour * prestigeFactor() * invIncome();
+      const f = prestigeFactor() * invIncome(), unit = b.perHour * bizBoost(level) * f, nm = nextMilestone(level);
       const row = el('div', 'up-row' + (locked ? ' locked' : ''));
-      row.innerHTML = rowHTML(b.icon, 'gold', b.name, level, locked ? `Откроется на уровне ${b.unlockLvl}` : `+${numC(unit)} ¢/час за уровень${level ? ` · сейчас ${numC(unit * level)}` : ''}`);
+      row.innerHTML = rowHTML(b.icon, 'gold', b.name, level, locked ? `Откроется на уровне ${b.unlockLvl}` : `+${numC(unit)} ¢/час за уровень${level ? ` · сейчас ${numC(bizHour(b) * f)}` : ''}${nm ? ` · ×2 на ${nm} ур.` : ''}`);
       row.appendChild(buyBtn(locked, q, () => { state.businesses[b.id] = level + q.n; }, 700));
       bl.appendChild(row);
     }
 
     $('prestigeMult').textContent = '+' + state.prestigeMult + '%';
-    $('prestigeProg').textContent = numC(state.runEarned) + ' / ' + numC(PRESTIGE_NEED);
+    $('prestigeProg').textContent = numC(state.runEarned) + ' / ' + numC(prestigeNeed());
     $('prestigeFill').style.width = (runProgress() * 100) + '%';
     const pb = $('prestigeBtn');
     const maxed = state.prestigeCount >= PRESTIGE_MAX;
@@ -569,12 +592,12 @@
     const grid = $('dailyGrid'); grid.replaceChildren();
     for (let i = 0; i < 7; i++) {
       const c = el('div', 'daily-cell' + (i < day ? ' done' : i === day && ready ? ' today' : ''));
-      c.innerHTML = `<small>${i < day ? ic('check') : 'Д' + (i + 1)}</small><b>+${numC(DAILY[i])}</b>`;
+      c.innerHTML = `<small>${i < day ? ic('check') : 'Д' + (i + 1)}</small><b>+${numC(dailyReward(i))}</b>`;
       grid.appendChild(c);
     }
     const db = $('dailyBtn');
     db.disabled = !ready;
-    if (ready) db.textContent = `Забрать +${numC(DAILY[day])} ¢`;
+    if (ready) db.textContent = `Забрать +${numC(dailyReward(day))} ¢`;
     else {
       const left = DAY - (Date.now() - state.lastDaily);
       const h = Math.floor(left / 36e5), m = Math.floor(left % 36e5 / 6e4);
@@ -606,7 +629,7 @@
   $('dailyBtn').addEventListener('click', () => {
     if (!dailyReady()) return;
     if (dailyBroken()) { state.dailyDay = 0; state.streak = 0; }
-    const reward = DAILY[state.dailyDay % 7];
+    const reward = dailyReward(state.dailyDay % 7);
     earn(reward);
     state.dailyDay = (state.dailyDay + 1) % 7; state.streak++;
     state.bestStreak = Math.max(state.bestStreak, state.streak);
