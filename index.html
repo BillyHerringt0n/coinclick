@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b0e"><title>CoinClick — игра</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <!-- top header -->
+  <header class="topbar">
+    <button class="avatar" id="avatarBtn" aria-label="Профиль">
+      <span class="avatar-ring"></span><span class="avatar-face">C</span>
+      <span class="level-badge" id="levelBadge">1</span>
+    </button>
+    <div class="level-wrap">
+      <div class="level-row"><span id="levelName">Уровень 1</span><span id="levelPct">0%</span></div>
+      <div class="level-track"><div class="level-fill" id="levelFill"></div></div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="shareBtn" aria-label="Пригласить друзей">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
+      </button>
+      <button class="icon-btn" id="bellBtn" aria-label="Уведомления">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        <span class="dot" id="bellDot"></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="viewport">
+    <!-- ================= PLAY ================= -->
+    <section class="screen active" id="screen-play" data-screen="play">
+      <div class="balance-line">
+        <div class="balance-main"><span class="coin-ico">¢</span><span id="balanceMain">0</span><em class="coin-unit">¢</em></div>
+        <div class="balance-fiat" id="balanceFiat">0.00 CHF</div>
+      </div>
+
+      <div class="stage">
+        <div class="heat-wrap">
+          <div class="heat-head"><span class="heat-label">HEAT</span><span class="heat-mult" id="heatMult">x1.0</span></div>
+          <div class="heat-track"><div class="heat-fill" id="heatFill"></div><div class="heat-glow" id="heatGlow"></div></div>
+          <div class="heat-caption" id="heatCaption">кликай, чтобы разогреться</div>
+        </div>
+
+        <div class="button-stage">
+          <div class="aura" id="aura"></div>
+          <div class="ring ring-1"></div><div class="ring ring-2"></div>
+          <button class="main-btn" id="tapBtn" aria-label="Заработать монеты">
+            <span class="btn-shine"></span>
+            <span class="btn-letter" id="btnLetter">C</span>
+          </button>
+          <div class="particles" id="particles" aria-hidden="true"></div>
+          <div class="rain" id="rain" aria-hidden="true"></div>
+        </div>
+
+        <div class="tap-stats">
+          <span><b id="statPerTap">+1</b> <small>за тап</small></span>
+          <span class="sep"></span>
+          <span><b id="statPerHour">0</b> <small>в час</small></span>
+          <span class="sep"></span>
+          <span><b id="statCrit">0%</b> <small>крит</small></span>
+        </div>
+      </div>
+
+      <button class="withdraw-btn" id="withdrawBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7"/><path d="M5 10v9"/><path d="M19 10v9"/><path d="M9 12v4"/><path d="M15 12v4"/><path d="M2 21h20"/></svg>
+        <span>Вывести средства</span>
+      </button>
+      <p class="disclaimer">Игровые монеты не являются деньгами. CHF показан только для справки.</p>
+    </section>
+
+    <!-- ================= FINANCE ================= -->
+    <section class="screen" id="screen-finance" data-screen="finance">
+      <h1 class="screen-title">Финансы</h1>
+      <div class="subtabs" id="finSubtabs">
+        <button class="subtab active" data-sub="tap">Улучшения</button>
+        <button class="subtab" data-sub="portfolio">Портфель</button>
+        <button class="subtab" data-sub="capital">Капитал</button>
+      </div>
+
+      <div class="subpanel active" data-panel="tap">
+        <div class="mini-stats">
+          <div><small>за тап</small><b id="fsPerTap">+1</b></div>
+          <div><small>в час</small><b id="fsPerHour">0</b></div>
+          <div><small>крит</small><b id="fsCrit">0%</b></div>
+        </div>
+        <div class="promo-banner">
+          <div class="promo-copy"><strong>Зарабатывай на подписке</strong><span>Рост в игре без вложений и обещаний денег</span></div>
+          <button class="promo-cta" id="promoCta">Узнать</button>
+        </div>
+        <div class="list" id="upgradeList"></div>
+      </div>
+
+      <div class="subpanel" data-panel="portfolio">
+        <div class="progress-card">
+          <div class="progress-head"><span>Открыто бизнесов</span><b><span id="bizUnlocked">0</span>/<span id="bizTotal">4</span></b></div>
+          <div class="progress-track"><div class="progress-fill" id="bizFill"></div></div>
+        </div>
+        <div class="list" id="bizList"></div>
+      </div>
+
+      <div class="subpanel" data-panel="capital">
+        <div class="capital-card">
+          <span class="cap-kicker">ПРЕСТИЖ</span>
+          <div class="cap-mult" id="prestigeMult">+0%</div>
+          <p>Сбросить прогресс и получить постоянный бонус к доходу.</p>
+          <div class="progress-head"><span>Прогресс</span><b id="prestigeProg">0%</b></div>
+          <div class="progress-track"><div class="progress-fill red" id="prestigeFill"></div></div>
+          <button class="primary-btn" id="prestigeBtn" disabled>Переродиться</button>
+        </div>
+        <h2 class="section-h">Инвестиции</h2>
+        <div class="list" id="investmentList"></div>
+      </div>
+    </section>
+
+    <!-- ================= BONUS ================= -->
+    <section class="screen" id="screen-bonus" data-screen="bonus">
+      <h1 class="screen-title">Бонусы</h1>
+      <div class="daily-card">
+        <div class="daily-head"><span>Ежедневный вход</span><b id="dailyStatus">Стрик 0</b></div>
+        <div class="daily-grid" id="dailyGrid"></div>
+        <button class="primary-btn" id="dailyBtn">Забрать награду</button>
+      </div>
+      <div class="ref-card">
+        <div class="ref-people"><span class="ref-count" id="refCount">0</span><span>приглашённых</span></div>
+        <div class="ref-actions"><button class="ghost-btn" id="refInvite">Пригласить</button><button class="ghost-btn" id="refCopy">Скопировать</button></div>
+        <p class="ref-hint">+5 000 ¢ за друга и 10% его дохода</p>
+      </div>
+      <h2 class="section-h">Задания на день</h2>
+      <div class="list" id="taskList"></div>
+    </section>
+
+    <!-- ================= SHOP ================= -->
+    <section class="screen" id="screen-shop" data-screen="shop">
+      <h1 class="screen-title">Магазин</h1>
+      <div class="subtabs shop-tabs" id="shopTabs">
+        <button class="subtab active" data-cat="coins">Монеты</button>
+        <button class="subtab" data-cat="button">Кнопка</button>
+        <button class="subtab" data-cat="interface">Интерфейс</button>
+        <button class="subtab" data-cat="effect">Эффекты</button>
+      </div>
+      <div class="shop-grid" id="shopGrid"></div>
+    </section>
+
+    <!-- ================= PROFILE ================= -->
+    <section class="screen" id="screen-profile" data-screen="profile">
+      <h1 class="screen-title">Профиль</h1>
+      <div class="profile-card">
+        <div class="profile-avatar">C</div>
+        <div class="profile-meta"><strong id="profileName">Игрок</strong><span id="profileLevel">Уровень 1</span></div>
+      </div>
+      <div class="stat-grid">
+        <div><small>Всего заработано</small><b id="pTotal">0</b></div>
+        <div><small>Тапов</small><b id="pTaps">0</b></div>
+        <div><small>Доход в час</small><b id="pHour">0</b></div>
+        <div><small>Скины</small><b id="pSkins">0</b></div>
+      </div>
+      <div class="list settings-list">
+        <button class="row-btn" id="langBtn"><span>Язык</span><span id="langLabel">Русский</span></button>
+        <button class="row-btn" id="soundBtn"><span>Звук</span><span id="soundLabel">Вкл</span></button>
+        <button class="row-btn" id="resetBtn"><span>Сбросить прогресс</span><span class="muted">очистить</span></button>
+      </div>
+      <p class="disclaimer">Демонстрационный прототип. Не финансовая игра, выплат нет.</p>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tab active" data-tab="play"><span class="tab-ico">◆</span><span>Игра</span></button>
+    <button class="tab" data-tab="finance"><span class="tab-ico">▤</span><span>Финансы</span></button>
+    <button class="tab" data-tab="bonus"><span class="tab-ico">✦</span><span>Бонусы</span></button>
+    <button class="tab" data-tab="shop"><span class="tab-ico">◈</span><span>Магазин</span></button>
+    <button class="tab" data-tab="profile"><span class="tab-ico">○</span><span>Профиль</span></button>
+  </nav>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-backdrop" data-close></div>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-handle"></div>
+    <h2 id="sheetTitle"></h2>
+    <div id="sheetBody" class="sheet-body"></div>
+    <div id="sheetActions" class="sheet-actions"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="game.js"></script>
+</body>
+</html>
