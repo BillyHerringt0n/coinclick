@@ -17,7 +17,7 @@
   const LEVEL_BASE = 2000, LEVEL_GROWTH = 2;
   // престиж: 1.000.000 ¢ за первый забег, дальше порог ×5 (до ~2 трлн ¢ на 10-м)
   const PRESTIGE_BASE = 1e7, PRESTIGE_GROW = 5;
-  const BIZ_COST_MULT = 1.15;
+  const BIZ_COST_MULT = 1.22;
   const BIZ_MILESTONES = [25, 50, 100, 200]; // на каждом — доход бизнеса ×2
   const PRESTIGE_MAX = 10;
   const DAY = 864e5;
@@ -31,21 +31,21 @@
 
   // ---------- данные ----------
   const UPGRADES = [
-    { id: 'tap', name: 'Сила тапа', icon: 'pointer', desc: '+0,1 к тапу за уровень', base: 20, mult: 1.25, unlockLvl: 1, apply: s => { s.tapPower += 1; } },
+    { id: 'tap', name: 'Сила тапа', icon: 'pointer', desc: '+0,1 к тапу за уровень', base: 20, mult: 1.3, unlockLvl: 1, apply: s => { s.tapPower += 1; } },
     { id: 'crit', name: 'Критический удар', icon: 'zap', desc: '+2% шанса крита (×7 монет)', base: 150, mult: 1.9, unlockLvl: 2, max: 25, apply: s => { s.critChance += 0.02; } },
     { id: 'multi', name: 'Комбо', icon: 'hand', desc: '+4% шанса двойного тапа', base: 500, mult: 1.9, unlockLvl: 4, max: 20, apply: s => { s.multitouch += 1; } },
-    { id: 'grip', name: 'Хватка', icon: 'dumbbell', desc: '×1,5 к силе тапа за уровень', base: 5000, mult: 6, unlockLvl: 6, apply: s => { s.tapMult *= 1.5; } },
-    { id: 'sync', name: 'Синергия', icon: 'sparkles', desc: 'Каждый тап: +1% дохода бизнесов в секунду', base: 1e5, mult: 4, unlockLvl: 10, max: 30, apply: s => { s.sync += 1; } }
+    { id: 'grip', name: 'Хватка', icon: 'dumbbell', desc: '×1,5 к силе тапа за уровень', base: 5000, mult: 10, unlockLvl: 6, apply: s => { s.tapMult *= 1.5; } },
+    { id: 'sync', name: 'Синергия', icon: 'sparkles', desc: 'Каждый тап: +1% дохода бизнесов в секунду', base: 5e5, mult: 4, unlockLvl: 10, max: 10, apply: s => { s.sync += 1; } }
   ];
   const BUSINESSES = [
-    { id: 'savings', name: 'Сберегательный счёт', icon: 'safe', perHour: 3600, base: 1200, unlockLvl: 2 },
-    { id: 'deposit', name: 'Депозит', icon: 'card', perHour: 2e4, base: 1.6e4, unlockLvl: 4 },
-    { id: 'fund', name: 'Инвестфонд', icon: 'trending', perHour: 1.8e5, base: 2.3e5, unlockLvl: 6 },
-    { id: 'bank', name: 'Мини-банк', icon: 'landmark', perHour: 1.8e6, base: 3.6e6, unlockLvl: 9 },
-    { id: 'exchange', name: 'Биржа', icon: 'chart', perHour: 2e7, base: 6e7, unlockLvl: 12 },
-    { id: 'holding', name: 'Холдинг', icon: 'coins', perHour: 2.5e8, base: 1.25e9, unlockLvl: 16 },
-    { id: 'fintech', name: 'Финтех-корпорация', icon: 'rocket', perHour: 4e9, base: 3.2e10, unlockLvl: 20 },
-    { id: 'world', name: 'Мировой банк', icon: 'crown', perHour: 8e10, base: 9.6e11, unlockLvl: 25 }
+    { id: 'savings', name: 'Сберегательный счёт', icon: 'safe', perHour: 900, base: 1200, unlockLvl: 2 },
+    { id: 'deposit', name: 'Депозит', icon: 'card', perHour: 5000, base: 1.6e4, unlockLvl: 4 },
+    { id: 'fund', name: 'Инвестфонд', icon: 'trending', perHour: 4.5e4, base: 2.3e5, unlockLvl: 6 },
+    { id: 'bank', name: 'Мини-банк', icon: 'landmark', perHour: 4.5e5, base: 3.6e6, unlockLvl: 9 },
+    { id: 'exchange', name: 'Биржа', icon: 'chart', perHour: 5e6, base: 6e7, unlockLvl: 12 },
+    { id: 'holding', name: 'Холдинг', icon: 'coins', perHour: 6.25e7, base: 1.25e9, unlockLvl: 16 },
+    { id: 'fintech', name: 'Финтех-корпорация', icon: 'rocket', perHour: 1e9, base: 3.2e10, unlockLvl: 20 },
+    { id: 'world', name: 'Мировой банк', icon: 'crown', perHour: 2e10, base: 9.6e11, unlockLvl: 25 }
   ];
   const INVESTMENTS = [
     { id: 'inv1', name: 'Глобальный бонус', icon: 'percent', desc: '+10% ко всему доходу', base: 5e4, mult: 2.2, unlockLvl: 7 },
@@ -241,7 +241,7 @@
   const toNextLevel = () => Math.max(0, levelBounds()[1] - state.totalEarned);
   const prestigeNeed = () => PRESTIGE_BASE * Math.pow(PRESTIGE_GROW, state.prestigeCount);
   const runProgress = () => Math.min(1, state.runEarned / prestigeNeed());
-  const prestigeGain = () => 50 * (state.prestigeCount + 1);
+  const prestigeGain = () => 20 * (state.prestigeCount + 1);
   const lvlCost = (base, mult, l) => Math.ceil(base * Math.pow(mult, l));
   function bulk(base, mult, lvl, max, mode = buyMode) {
     const cap = max != null ? Math.max(0, max - lvl) : Infinity;
@@ -435,10 +435,17 @@
   }
 
   // ---------- тап ----------
+  // защита от автокликера: засчитываем не больше 12 тапов за любую секунду
+  const TAP_LIMIT = 12, tapTimes = [];
   function doTap(pt) {
+    const now = performance.now();
+    while (tapTimes.length && now - tapTimes[0] > 1000) tapTimes.shift();
+    if (tapTimes.length >= TAP_LIMIT) return;
+    tapTimes.push(now);
     const crit = Math.random() < state.critChance;
     const dbl = !crit && Math.random() < comboChance();
-    const gain = perTap() * (crit ? 7 : dbl ? 2 : 1) * heatMult();
+    // начисляем ровно то, что показываем: округление до 0,01 ¢ (0,1 внутр. ед.)
+    const gain = Math.max(1, Math.round(perTap() * (crit ? 7 : dbl ? 2 : 1) * heatMult() * 10) / 10);
     earn(gain); state.taps++;
     if (crit) state.crits++;
     addHeat(8);
@@ -475,7 +482,8 @@
     balEl.parentElement.style.fontSize = Math.min(40, Math.floor(520 / (balTxt.length + 2.5))) + 'px';
     document.querySelectorAll('.js-bal').forEach(e => { e.textContent = numC(state.coins); });
     $('balanceFiat').textContent = fmtCHF(state.coins);
-    $('statPerTap').textContent = '+' + numC(perTap());
+    // «за тап» — сколько реально даёт обычный тап сейчас, с учётом Heat
+    $('statPerTap').textContent = '+' + numC(Math.max(1, Math.round(perTap() * heatMult() * 10) / 10));
     $('statPerHour').textContent = numC(perHour());
     $('statCrit').textContent = Math.round(state.critChance * 100) + '%';
     const heat = Math.round(state.heat);
