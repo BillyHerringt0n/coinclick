@@ -8,6 +8,24 @@
     botUrl: 'https://t.me/CoinClickTest_Bot'
   }, window.COINCLICK_CONFIG || {});
 
+  // ---------- свежая версия ----------
+  // Telegram держит старый index.html в кэше, и тот грузит старые скрипты. При запуске сверяемся
+  // с version.json (без кэша) и, если вышла новая версия, один раз перезагружаемся с новым адресом.
+  // hash (tgWebAppData) и параметры Telegram сохраняются. Номер меняет tools/bump-version.mjs.
+  const BUILD = '20261209a';
+  fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(r => (r.ok ? r.json() : null))
+    .then(j => {
+      if (!j || !j.v || j.v === BUILD) return;
+      const key = 'coinclick-reload-' + j.v;
+      try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (_) {}
+      try { save(); } catch (_) {}
+      const u = new URL(location.href);
+      u.searchParams.set('_v', j.v);
+      location.replace(u.toString());
+    })
+    .catch(() => {});
+
   const SAVE_KEY = 'coinclick-save-v2';
   const CHF_PER_COIN = 0.0001;      // CHF за 1 ¢ на экране (10.000 ¢ = 1 CHF); справочно, не деньги
   const OFFLINE_CAP_H = 3;          // оффлайн-доход максимум за 3 часа
