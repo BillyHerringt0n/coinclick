@@ -150,7 +150,7 @@
     refs: 0, shares: 0, crits: 0, heatCount: 0, purchases: 0,
     daysPlayed: 0, lastDayKey: '',
     channelVisited: false, visitedShop: false,
-    taskDone: {}, achievements: {}, promoUsed: {},
+    taskDone: {}, achievements: {}, promoUsed: {}, recipients: [],
     owned: ['c-gold', 'b-red', 'i-dark', 'e-coins'],
     equipped: { coins: 'c-gold', button: 'b-red', interface: 'i-dark', effect: 'e-coins' },
     sound: true, vibration: true, anim: true, lang: 'ru',
@@ -864,9 +864,182 @@
     });
     openSheet('Уведомления', list, [{ label: 'Закрыть' }], 'bell');
   });
+  // ---------- вывод средств ----------
+  // ПРОТОТИП: имя и счёт получателя хранятся только в localStorage этого устройства
+  // и никуда не отправляются. Реальных выплат нет — финальный шаг ведёт к менеджеру.
+  const MAX_RECIPIENTS = 3;
+  let wdSel = -1, wdAmt = '';
+  const BANKS = [
+    { name: 'Raiffeisen', badge: 'R', color: '#d81f2a' },
+    { name: 'UBS', badge: 'UBS', color: '#e4002b' },
+    { name: 'Revolut', badge: 'R', color: '#1c1c22' },
+    { name: 'PostFinance', badge: 'P', color: '#fc0', ink: '#1a1a1a' },
+    { name: 'Zürcher Kantonalbank', badge: 'ZKB', color: '#003da5' },
+    { name: 'BCV', badge: 'BCV', color: '#00843d' },
+    { name: 'Migros Bank', badge: 'M', color: '#f60' },
+    { name: 'Credit Suisse', badge: 'CS', color: '#0b2a4a' },
+    { name: 'Swissquote', badge: 'SQ', color: '#e2001a' }
+  ];
+  const parseC = v => { const n = parseFloat(String(v).replace(',', '.').replace(/[^\d.]/g, '')); return isFinite(n) ? n : 0; };
+  const bankOf = n => BANKS.find(b => b.name === n) || null;
+  const mask = s => { s = String(s || '').replace(/\s+/g, ''); return s.length > 4 ? '•••• ' + s.slice(-4) : s; };
+  function badgeStyle(b) { return b ? ('background:' + b.color + (b.ink ? ';color:' + b.ink : '')) : 'background:var(--red3)'; }
+
+  function openWithdraw() {
+    const node = el('div');
+    const bal = el('div', 'wd-bal');
+    bal.innerHTML = '<small>Доступно к выводу</small><b><span class="coin-ico"><svg class="logo"><use href="#logo"/></svg></span>' + fmtC(state.coins) + '</b><span class="wd-fiat">' + fmtCHF(state.coins) + '</span>';
+    node.appendChild(bal);
+    node.insertAdjacentHTML('beforeend', '<div class="wd-sec">Получатель</div>');
+    const list = el('div', 'wd-list');
+    for (let i = 0; i < MAX_RECIPIENTS; i++) {
+      const r = state.recipients[i];
+      if (r) {
+        const row = el('button', 'wd-rcp' + (wdSel === i ? ' sel' : ''));
+        const b = r.method === 'bank' ? bankOf(r.bank) : null;
+        const badge = el('span', 'wd-badge');
+        if (r.method === 'twint') { badge.style.cssText = 'background:#111'; badge.innerHTML = ic('phone'); }
+        else if (b) { badge.style.cssText = badgeStyle(b); badge.textContent = b.badge; }
+        else { badge.style.cssText = 'background:var(--red3)'; badge.innerHTML = ic('bank'); }
+        const sub = r.method === 'twint' ? 'TWINT · ' + mask(r.phone) : esc(r.bank) + ' · ' + mask(r.iban);
+        const body = el('div', 'wd-rbody'); body.innerHTML = '<b>' + esc(r.name) + '</b><span>' + sub + '</span>';
+        const del = el('span', 'wd-del'); del.innerHTML = ic('x');
+        const radio = el('span', 'wd-radio');
+        row.append(badge, body, del, radio);
+        del.addEventListener('click', e => { e.stopPropagation(); state.recipients.splice(i, 1); if (wdSel === i) wdSel = -1; else if (wdSel > i) wdSel--; save(); openWithdraw(); toast('Получатель удалён'); });
+        row.addEventListener('click', () => { wdSel = i; openWithdraw(); });
+        list.appendChild(row);
+      } else {
+        const row = el('button', 'wd-rcp add');
+        row.innerHTML = '<span class="wd-badge">' + ic('plus') + '</span><div class="wd-rbody"><b>Добавить получателя</b><span>Нажми, чтобы указать счёт</span></div>';
+        row.addEventListener('click', () => openPayoutMethod(i));
+        list.appendChild(row);
+      }
+    }
+    node.appendChild(list);
+    node.insertAdjacentHTML('beforeend', '<div class="wd-sec">Сумма</div>');
+    const amt = el('div', 'wd-amount');
+    amt.innerHTML = '<input id="wdAmtInput" type="text" inputmode="decimal" placeholder="0"><span class="wd-cur">¢</span><button class="wd-max">Макс</button>';
+    node.appendChild(amt);
+    const hint = el('div', 'wd-hint'); node.appendChild(hint);
+    const actions = el('div', 'sheet-actions');
+    const go = el('button', 'primary'), cancel = el('button', 'ghost');
+    cancel.textContent = 'Отмена'; cancel.addEventListener('click', closeSheet);
+    actions.append(go, cancel); node.appendChild(actions);
+
+    const input = amt.querySelector('#wdAmtInput'); input.value = wdAmt;
+    const maxC = Math.floor(state.coins) / 10;
+    function refresh() {
+      const internal = Math.round(parseC(wdAmt) * 10), hasR = wdSel >= 0 && state.recipients[wdSel];
+      let ok = false; hint.className = 'wd-hint'; hint.textContent = '';
+      if (!hasR) { go.textContent = 'Выбрать получателя'; }
+      else {
+        go.textContent = 'Вывести';
+        if (!wdAmt) hint.textContent = 'Минимум ' + numC(WITHDRAW_MIN) + ' ¢';
+        else if (internal < WITHDRAW_MIN) { hint.textContent = 'Минимум ' + numC(WITHDRAW_MIN) + ' ¢'; hint.className = 'wd-hint err'; }
+        else if (internal > Math.floor(state.coins)) { hint.textContent = 'Недостаточно средств'; hint.className = 'wd-hint err'; }
+        else { hint.textContent = '≈ ' + fmtCHF(internal); ok = true; }
+      }
+      go.disabled = !ok;
+    }
+    input.addEventListener('input', () => { wdAmt = input.value; refresh(); });
+    amt.querySelector('.wd-max').addEventListener('click', () => { wdAmt = String(maxC).replace('.', ','); input.value = wdAmt; refresh(); });
+    go.addEventListener('click', () => { if (!go.disabled) openWithdrawFinal(parseC(wdAmt)); });
+    refresh();
+    openSheet('Вывод средств', node, [], 'landmark');
+  }
+
+  function openPayoutMethod(i) {
+    const node = el('div');
+    node.insertAdjacentHTML('beforeend', '<p>Банковский счёт или TWINT</p>');
+    const bank = el('button', 'wd-method');
+    bank.innerHTML = '<span class="wd-badge" style="background:var(--red3)">' + ic('bank') + '</span><div><b>Банковский счёт</b><span>Выбрать банк и ввести IBAN</span></div>' + ic('chevron', 'chev');
+    bank.addEventListener('click', () => openBankSelect(i));
+    const twint = el('button', 'wd-method');
+    twint.innerHTML = '<span class="wd-badge" style="background:#111">' + ic('phone') + '</span><div><b>TWINT</b><span>Получатель по номеру телефона</span></div>' + ic('chevron', 'chev');
+    twint.addEventListener('click', () => openAddRecipient(i, { method: 'twint' }));
+    node.append(bank, twint);
+    openSheet('Выберите способ вывода', node, [{ label: 'Отмена', fn: openWithdraw }], 'wallet');
+  }
+
+  function openBankSelect(i) {
+    const node = el('div');
+    node.insertAdjacentHTML('beforeend', '<p>Деньги поступят на указанный счёт</p>');
+    const search = el('div', 'wd-search');
+    search.innerHTML = ic('search') + '<input type="text" placeholder="Поиск банка" spellcheck="false">';
+    const box = el('div', 'wd-banks'); node.append(search, box);
+    function draw(q) {
+      box.replaceChildren();
+      const f = BANKS.filter(b => b.name.toLowerCase().includes(q.trim().toLowerCase()));
+      if (!f.length) box.insertAdjacentHTML('beforeend', '<div class="wd-hint" style="padding:8px 2px">Ничего не найдено</div>');
+      f.forEach(b => {
+        const row = el('button', 'wd-bank');
+        row.innerHTML = '<span class="wd-badge" style="' + badgeStyle(b) + '">' + b.badge + '</span><span>' + b.name + '</span>' + ic('chevron', 'chev');
+        row.addEventListener('click', () => openAddRecipient(i, { method: 'bank', bank: b.name }));
+        box.appendChild(row);
+      });
+      const other = el('button', 'wd-bank other');
+      other.innerHTML = '<span class="wd-badge" style="background:var(--card);color:var(--txt2)">' + ic('bank') + '</span><span>Другой банк<small>Банк не найден? Выбери здесь</small></span>' + ic('chevron', 'chev');
+      other.addEventListener('click', () => openAddRecipient(i, { method: 'bank', bank: 'Другой банк' }));
+      box.appendChild(other);
+    }
+    draw('');
+    search.querySelector('input').addEventListener('input', e => draw(e.target.value));
+    openSheet('Выберите банк получателя', node, [{ label: 'Отмена', fn: () => openPayoutMethod(i) }], 'bank');
+  }
+
+  function openAddRecipient(i, info) {
+    const node = el('div');
+    const chip = el('div', 'wd-chip');
+    if (info.method === 'twint') chip.innerHTML = '<span class="wd-badge" style="background:#111">' + ic('phone') + '</span><b>TWINT</b>';
+    else { const b = bankOf(info.bank); chip.innerHTML = '<span class="wd-badge" style="' + badgeStyle(b) + '">' + (b ? b.badge : ic('bank')) + '</span><b>' + esc(info.bank) + '</b>'; }
+    node.appendChild(chip);
+    const nf = el('div', 'wd-field');
+    nf.innerHTML = '<label>Имя получателя</label><input id="wdName" type="text" placeholder="Hans Muster" maxlength="60" autocomplete="off">';
+    const af = el('div', 'wd-field');
+    if (info.method === 'twint') af.innerHTML = '<label>Номер телефона</label><input id="wdAcct" type="tel" inputmode="tel" placeholder="+41 79 000 00 00" autocomplete="off">';
+    else af.innerHTML = '<label>IBAN получателя</label><input id="wdAcct" type="text" placeholder="CH00 0000 0000 0000 0000 0" autocomplete="off"><div class="wd-count"><span id="wdCount">0</span> / 8–34</div>';
+    node.append(nf, af);
+    const actions = el('div', 'sheet-actions');
+    const saveB = el('button', 'primary'), closeB = el('button', 'ghost');
+    saveB.textContent = 'Сохранить'; closeB.textContent = 'Закрыть';
+    actions.append(saveB, closeB); node.appendChild(actions);
+    const nameI = nf.querySelector('#wdName'), acctI = af.querySelector('#wdAcct');
+    if (info.method !== 'twint') { const cnt = af.querySelector('#wdCount'); acctI.addEventListener('input', () => { cnt.textContent = acctI.value.replace(/\s/g, '').length; acctI.classList.remove('bad'); }); }
+    else acctI.addEventListener('input', () => acctI.classList.remove('bad'));
+    nameI.addEventListener('input', () => nameI.classList.remove('bad'));
+    closeB.addEventListener('click', openWithdraw);
+    saveB.addEventListener('click', () => {
+      const name = nameI.value.trim();
+      if (!name) { nameI.classList.add('bad'); return toast('Укажите имя получателя'); }
+      if (info.method === 'twint') {
+        const ph = acctI.value.replace(/[^\d+]/g, '');
+        if (ph.replace(/\D/g, '').length < 9) { acctI.classList.add('bad'); return toast('Проверьте номер телефона'); }
+        state.recipients[i] = { method: 'twint', name, phone: ph };
+      } else {
+        const iban = acctI.value.replace(/\s/g, '').toUpperCase();
+        if (iban.length < 8 || iban.length > 34) { acctI.classList.add('bad'); return toast('Проверьте номер счёта'); }
+        state.recipients[i] = { method: 'bank', name, bank: info.bank, iban };
+      }
+      wdSel = i; save(); toast('Получатель сохранён'); openWithdraw();
+    });
+    openSheet('Новый получатель', node, [], 'user');
+  }
+
+  function openWithdrawFinal(amountC) {
+    const r = state.recipients[wdSel], internal = Math.round(amountC * 10);
+    const sub = !r ? '' : (r.method === 'twint' ? 'TWINT · ' + mask(r.phone) : esc(r.bank) + ' · ' + mask(r.iban));
+    const body = '<div class="wd-chip" style="margin-bottom:10px"><span class="wd-badge" style="background:var(--red3)">' + ic('landmark') + '</span><b>' + numC(internal) + ' ¢ · ' + fmtCHF(internal) + '</b></div>'
+      + (r ? '<div class="wd-chip"><div class="wd-rbody"><b style="display:block;font-size:13.5px">' + esc(r.name) + '</b><span style="display:block;font-size:11.5px;color:var(--txt3)">' + sub + '</span></div></div>' : '')
+      + '<p>Приём заявок на вывод скоро откроется — мы готовим вывод к запуску. Чтобы вывести средства сейчас, свяжитесь с менеджером.</p>'
+      + '<div class="wd-note">' + ic('info') + '<span>Монеты — игровая валюта. Выплаты пока не производятся, данные счёта хранятся только на этом устройстве.</span></div>';
+    openSheet('Вывод почти готов', body, [{ label: 'Написать менеджеру', primary: true, fn: openManager }, { label: 'Позже' }], 'headset');
+  }
+
   $('withdrawBtn').addEventListener('click', () => {
     if (state.coins < WITHDRAW_MIN) return toast('Нужно минимум ' + numC(WITHDRAW_MIN) + ' ¢');
-    openSheet('Вывод недоступен', `<p>Это игровой прототип: монеты нельзя обменять на деньги, выплаты не производятся. CHF показан только для справки.</p>`, [{ label: 'Понятно', primary: true }], 'info');
+    wdAmt = ''; if (wdSel >= 0 && !state.recipients[wdSel]) wdSel = -1;
+    openWithdraw();
   });
   $('resetBtn').addEventListener('click', () => openSheet('Сбросить прогресс?', '<p>Все монеты, улучшения, скины и достижения будут удалены без возможности восстановления.</p>',
     [{ label: 'Сбросить', primary: true, fn: () => { state = freshState(); save(); applySkins(); applyPrefs(); go('play'); toast('Прогресс сброшен'); } }, { label: 'Отмена' }], 'reset'));
