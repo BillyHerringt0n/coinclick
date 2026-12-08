@@ -26,7 +26,7 @@
 
   // ---------- данные ----------
   const UPGRADES = [
-    { id: 'tap', name: 'Сила тапа', icon: 'pointer', desc: '+1 к тапу за уровень', base: 20, mult: 1.35, unlockLvl: 1, apply: s => { s.tapPower += 1; } },
+    { id: 'tap', name: 'Сила тапа', icon: 'pointer', desc: '+0,1 к тапу за уровень', base: 20, mult: 1.35, unlockLvl: 1, apply: s => { s.tapPower += 1; } },
     { id: 'crit', name: 'Критический удар', icon: 'zap', desc: '+2% шанса крита (×7 монет)', base: 120, mult: 1.55, unlockLvl: 2, max: 25, apply: s => { s.critChance += 0.02; } },
     { id: 'multi', name: 'Комбо', icon: 'hand', desc: '+4% шанса двойного тапа', base: 400, mult: 1.6, unlockLvl: 4, max: 20, apply: s => { s.multitouch += 1; } },
     { id: 'grip', name: 'Хватка', icon: 'dumbbell', desc: '+15% к силе тапа', base: 900, mult: 1.7, unlockLvl: 7, apply: s => { s.tapMult += 0.15; } }
@@ -42,25 +42,25 @@
     { id: 'inv2', name: 'Сила Heat', icon: 'flame', desc: '+0.1 к множителю Heat', base: 15000, unlockLvl: 9, max: 10 }
   ];
   const THEMES = {
-    red: { acc: '229,50,61', red: '#e5323d', red2: '#ff5a63', red3: '#c81f2b', red4: '#7a1d24' },
-    blue: { acc: '45,127,232', red: '#2d7fe8', red2: '#5aa3ff', red3: '#1c5fc0', red4: '#173e73' },
-    violet: { acc: '139,77,230', red: '#8b4de6', red2: '#b07bff', red3: '#6a30c4', red4: '#3f1d70' }
+    red: { acc: '229,50,61', red: '#e5323d', red2: '#ff5a63', red3: '#c81f2b', red4: '#7a1d24', hi: '#ff7b83', lo: '#8e161e' },
+    blue: { acc: '45,127,232', red: '#2d7fe8', red2: '#5aa3ff', red3: '#1c5fc0', red4: '#173e73', hi: '#8ec9ff', lo: '#0c3f80' },
+    violet: { acc: '139,77,230', red: '#8b4de6', red2: '#b07bff', red3: '#6a30c4', red4: '#3f1d70', hi: '#cfa9ff', lo: '#3f1d70' }
   };
+  const themeBtn = t => [`radial-gradient(circle at 34% 26%,${t.hi},${t.red} 46%,${t.lo} 100%)`, `rgba(${t.acc},.38)`];
   const BG = {
-    red: ['radial-gradient(circle at 34% 26%,#ff7b83,#e5323d 46%,#8e161e 100%)', 'rgba(229,50,61,.35)'],
     obsidian: ['radial-gradient(circle at 34% 26%,#5a5a6e,#23232c 55%,#101014 100%)', 'rgba(140,140,170,.22)'],
     gold: ['radial-gradient(circle at 34% 26%,#ffe29a,#e8a920 48%,#8a5f00 100%)', 'rgba(245,196,81,.35)'],
     azure: ['radial-gradient(circle at 34% 26%,#8ec9ff,#1d6fd1 48%,#0c3f80 100%)', 'rgba(45,127,232,.38)']
   };
   const SKINS = {
     coins: [
-      { id: 'c-gold', name: 'Aurum', price: 0, pal: ['#ffe08a', '#e8a920', '#a86f00', '#5c3c00'] },
-      { id: 'c-red', name: 'Scarlet', price: 2500, pal: ['#ff9aa0', '#e5323d', '#8e161e', '#4a0a0f'] },
-      { id: 'c-obs', name: 'Obsidian', price: 6000, pal: ['#d4d4de', '#7a7a8a', '#2a2a33', '#15151a'] },
-      { id: 'c-green', name: 'Emerald', price: 18000, pal: ['#a8f7cb', '#22b866', '#0b6b39', '#053d20'] }
+      { id: 'c-gold', name: 'Aurum', price: 0, pal: ['#ffe08a', '#e8a920', '#a86f00', '#5c3c00', '#f5c451'] },
+      { id: 'c-red', name: 'Scarlet', price: 2500, pal: ['#ff9aa0', '#e5323d', '#8e161e', '#4a0a0f', '#ff5a63'] },
+      { id: 'c-obs', name: 'Obsidian', price: 6000, pal: ['#d4d4de', '#7a7a8a', '#2a2a33', '#15151a', '#d4d4de'] },
+      { id: 'c-green', name: 'Emerald', price: 18000, pal: ['#a8f7cb', '#22b866', '#0b6b39', '#053d20', '#34d17a'] }
     ],
     button: [
-      { id: 'b-red', name: 'Scarlet', price: 0, bg: 'red' },
+      { id: 'b-red', name: 'Под тему', price: 0, bg: 'theme' },
       { id: 'b-obs', name: 'Obsidian', price: 4000, bg: 'obsidian' },
       { id: 'b-gold', name: 'Aurum', price: 12000, bg: 'gold' },
       { id: 'b-azure', name: 'Azure', price: 20000, bg: 'azure' }
@@ -78,8 +78,8 @@
   };
   const SHOP_INFO = {
     coins: ['Цвет монет', 'Меняет монеты в балансе, ценах и при тапе'],
-    button: ['Главная кнопка', 'Меняет цвет и свечение главной кнопки'],
-    interface: ['Цвет интерфейса', 'Перекрашивает акцент всего приложения'],
+    button: ['Главная кнопка', '«Под тему» красит кнопку в цвет темы, остальные — свой цвет'],
+    interface: ['Цвет темы', 'Перекрашивает весь интерфейс и главную кнопку'],
     effect: ['Частицы при тапе', 'Что вылетает из кнопки при каждом тапе']
   };
   const ALL_SKINS = Object.values(SKINS).flat();
@@ -101,9 +101,9 @@
     { id: 'tap1', icon: 'pointer', name: 'Первые шаги', desc: 'Сделай 100 тапов', m: 'taps', goal: 100, reward: 200 },
     { id: 'tap2', icon: 'pointer', name: 'Быстрые пальцы', desc: 'Сделай 1 000 тапов', m: 'taps', goal: 1000, reward: 1000 },
     { id: 'tap3', icon: 'hand', name: 'Машина для тапов', desc: 'Сделай 10 000 тапов', m: 'taps', goal: 10000, reward: 10000 },
-    { id: 'earn1', icon: 'coins', name: 'Первый капитал', desc: 'Заработай 10 000 ¢', m: 'earned', goal: 1e4, reward: 1000 },
-    { id: 'earn2', icon: 'coins', name: 'Сотня тысяч', desc: 'Заработай 100 000 ¢', m: 'earned', goal: 1e5, reward: 5000 },
-    { id: 'earn3', icon: 'crown', name: 'Миллионер', desc: 'Заработай 1 000 000 ¢', m: 'earned', goal: 1e6, reward: 50000 },
+    { id: 'earn1', icon: 'coins', name: 'Первый капитал', desc: 'Заработай 1 000 ¢', m: 'earned', goal: 1e4, reward: 1000 },
+    { id: 'earn2', icon: 'coins', name: 'Сотня тысяч', desc: 'Заработай 10 000 ¢', m: 'earned', goal: 1e5, reward: 5000 },
+    { id: 'earn3', icon: 'crown', name: 'Миллионер', desc: 'Заработай 1 000 000 ¢', m: 'earned', goal: 1e7, reward: 50000 },
     { id: 'lvl1', icon: 'trending', name: 'Растущий', desc: 'Достигни 5 уровня', m: 'level', goal: 5, reward: 1000 },
     { id: 'lvl2', icon: 'trending', name: 'Опытный', desc: 'Достигни 15 уровня', m: 'level', goal: 15, reward: 10000 },
     { id: 'crit1', icon: 'zap', name: 'Меткий', desc: 'Нанеси 50 критов', m: 'crits', goal: 50, reward: 1500 },
@@ -182,6 +182,12 @@
     return String(Math.floor(n));
   };
   const fmtInt = n => Math.floor(n).toLocaleString('ru-RU').replace(/[\s,]/g, ' ');
+  // 1 внутренняя единица = 0,1 ¢ на экране: тап даёт +0,1, баланс показывается с копейками
+  const UNIT = 0.1;
+  const ruDec = (v, d, min = 0) => v.toLocaleString('ru-RU', { minimumFractionDigits: min, maximumFractionDigits: d }).replace(/\s/g, ' ');
+  const fmtC = n => ruDec((Number(n) || 0) * UNIT, 2, 2);
+  const numC = n => { const v = (Number(n) || 0) * UNIT; return v >= 1e4 ? num(v).replace('.', ',') : ruDec(v, v < 10 ? 2 : 1); };
+  const COIN = '<span class="price-coin"><svg class="logo"><use href="#logo"/></svg></span>';
 
   // ---------- расчёты ----------
   const prestigeFactor = () => 1 + state.prestigeMult / 100;
@@ -322,8 +328,9 @@
     root.setProperty('--acc', th.acc); root.setProperty('--red', th.red); root.setProperty('--red2', th.red2);
     root.setProperty('--red3', th.red3); root.setProperty('--red4', th.red4);
     const c = find('coins').pal;
-    root.setProperty('--coin-hi', c[0]); root.setProperty('--coin', c[1]); root.setProperty('--coin-lo', c[2]); root.setProperty('--coin-ink', c[3]);
-    const [bg, glow] = BG[find('button').bg];
+    root.setProperty('--coin-hi', c[0]); root.setProperty('--coin', c[1]); root.setProperty('--coin-lo', c[2]); root.setProperty('--coin-ink', c[3]); root.setProperty('--coin-sym', c[4]);
+    const bs = find('button');
+    const [bg, glow] = bs.bg === 'theme' ? themeBtn(th) : BG[bs.bg];
     const btn = $('tapBtn'); btn.style.background = bg; btn.style.setProperty('--glow', glow);
     effect = find('effect').id;
   }
@@ -345,7 +352,7 @@
   function spawnTapFx(kind, gain) {
     const p = $('particles');
     const txt = el('span', 'p-fx' + (kind ? ' ' + kind : ''));
-    txt.textContent = (kind === 'crit' ? 'КРИТ +' : kind === 'double' ? '×2 +' : '+') + num(Math.max(1, gain));
+    txt.textContent = (kind === 'crit' ? 'КРИТ +' : kind === 'double' ? '×2 +' : '+') + numC(gain);
     txt.style.setProperty('--dx', (Math.random() * 90 - 45) + 'px');
     txt.style.setProperty('--dy', (-70 - Math.random() * 40) + 'px');
     txt.style.left = (50 + (Math.random() * 12 - 6)) + '%';
@@ -411,18 +418,18 @@
     if (dailyReady()) out.push({ icon: 'calendar', text: 'Ежедневная награда ждёт тебя', fn: () => go('bonus') });
     const ready = TASKS.filter(taskReady).length;
     if (ready) out.push({ icon: 'target', text: `Готово к получению заданий: ${ready}`, fn: () => go('bonus') });
-    if (!state.taskDone.t1) out.push({ icon: 'send', text: `Подпишись на канал — +${fmtInt(TASKS[0].reward)} ¢`, fn: openChannel });
+    if (!state.taskDone.t1) out.push({ icon: 'send', text: `Подпишись на канал — +${numC(TASKS[0].reward)} ¢`, fn: openChannel });
     if (runProgress() >= 1 && state.prestigeCount < PRESTIGE_MAX) out.push({ icon: 'rocket', text: 'Доступно перерождение', fn: () => { go('finance'); setFinSub('capital'); } });
     return out;
   }
 
   // ---------- рендер: игра ----------
   function renderPlay() {
-    $('balanceMain').textContent = fmtInt(state.coins);
-    document.querySelectorAll('.js-bal').forEach(e => { e.textContent = num(state.coins); });
+    $('balanceMain').textContent = fmtC(state.coins);
+    document.querySelectorAll('.js-bal').forEach(e => { e.textContent = numC(state.coins); });
     $('balanceFiat').textContent = (state.coins * CHF_PER_COIN).toFixed(2) + ' CHF';
-    $('statPerTap').textContent = '+' + num(perTap());
-    $('statPerHour').textContent = num(perHour());
+    $('statPerTap').textContent = '+' + numC(perTap());
+    $('statPerHour').textContent = numC(perHour());
     $('statCrit').textContent = Math.round(state.critChance * 100) + '%';
     const heat = Math.round(state.heat);
     $('heatFill').style.width = heat + '%';
@@ -440,7 +447,7 @@
     $('avatarRing').style.background = `conic-gradient(var(--red) 0 ${lp}%, var(--line2) ${lp}% 100%)`;
     const can = state.coins >= WITHDRAW_MIN;
     $('withdrawBtn').classList.toggle('locked', !can);
-    $('withdrawLabel').textContent = can ? 'Вывести средства' : 'Нужно ' + num(WITHDRAW_MIN) + ' ¢';
+    $('withdrawLabel').textContent = can ? 'Вывести средства' : 'Нужно ' + numC(WITHDRAW_MIN) + ' ¢';
     const n = notices();
     $('bellDot').classList.toggle('on', n.length > 0);
     $('channelDot').classList.toggle('on', !state.taskDone.t1);
@@ -455,7 +462,7 @@
     const b = el('button', 'up-buy');
     if (locked) { b.innerHTML = ic('lock'); b.disabled = true; return b; }
     if (q.maxed) { b.textContent = 'MAX'; b.classList.add('owned'); b.disabled = true; return b; }
-    b.innerHTML = `<span class="price-coin"></span>${num(q.cost)}${q.n > 1 ? `<em>×${q.n}</em>` : ''}`;
+    b.innerHTML = `${COIN}${numC(q.cost)}${q.n > 1 ? `<em>×${q.n}</em>` : ''}`;
     if (state.coins < q.cost) b.disabled = true; else b.classList.add('can');
     b.addEventListener('click', () => {
       if (state.coins < q.cost) return toast('Недостаточно монет');
@@ -473,11 +480,11 @@
     return p.join(',');
   }
   function renderFinance(force) {
-    $('fsPerTap').textContent = '+' + num(perTap());
+    $('fsPerTap').textContent = '+' + numC(perTap());
     $('fsCrit').textContent = Math.round(state.critChance * 100) + '%';
     $('fsCombo').textContent = Math.round(comboChance() * 100) + '%';
-    $('incomeHour').textContent = num(perHour()) + ' ¢/час';
-    $('promoText').textContent = state.taskDone.t1 ? 'Новости, ивенты и промокоды' : `Подпишись и получи +${fmtInt(TASKS[0].reward)} ¢`;
+    $('incomeHour').textContent = numC(perHour()) + ' ¢/час';
+    $('promoText').textContent = state.taskDone.t1 ? 'Новости, ивенты и промокоды' : `Подпишись и получи +${numC(TASKS[0].reward)} ¢`;
     const sig = finSig();
     if (!force && sig === sigs.fin) return;
     sigs.fin = sig;
@@ -501,13 +508,13 @@
       const level = state.businesses[b.id] || 0, locked = lvl < b.unlockLvl, q = bizQuote(b);
       const unit = b.perHour * prestigeFactor() * invIncome();
       const row = el('div', 'up-row' + (locked ? ' locked' : ''));
-      row.innerHTML = rowHTML(b.icon, 'gold', b.name, level, locked ? `Откроется на уровне ${b.unlockLvl}` : `+${num(unit)} ¢/час за уровень${level ? ` · сейчас ${num(unit * level)}` : ''}`);
+      row.innerHTML = rowHTML(b.icon, 'gold', b.name, level, locked ? `Откроется на уровне ${b.unlockLvl}` : `+${numC(unit)} ¢/час за уровень${level ? ` · сейчас ${numC(unit * level)}` : ''}`);
       row.appendChild(buyBtn(locked, q, () => { state.businesses[b.id] = level + q.n; }, 700));
       bl.appendChild(row);
     }
 
     $('prestigeMult').textContent = '+' + state.prestigeMult + '%';
-    $('prestigeProg').textContent = num(state.runEarned) + ' / ' + num(PRESTIGE_NEED);
+    $('prestigeProg').textContent = numC(state.runEarned) + ' / ' + numC(PRESTIGE_NEED);
     $('prestigeFill').style.width = (runProgress() * 100) + '%';
     const pb = $('prestigeBtn');
     const maxed = state.prestigeCount >= PRESTIGE_MAX;
@@ -550,12 +557,12 @@
     const grid = $('dailyGrid'); grid.replaceChildren();
     for (let i = 0; i < 7; i++) {
       const c = el('div', 'daily-cell' + (i < day ? ' done' : i === day && ready ? ' today' : ''));
-      c.innerHTML = `<small>${i < day ? ic('check') : 'Д' + (i + 1)}</small><b>+${num(DAILY[i])}</b>`;
+      c.innerHTML = `<small>${i < day ? ic('check') : 'Д' + (i + 1)}</small><b>+${numC(DAILY[i])}</b>`;
       grid.appendChild(c);
     }
     const db = $('dailyBtn');
     db.disabled = !ready;
-    if (ready) db.textContent = `Забрать +${fmtInt(DAILY[day])} ¢`;
+    if (ready) db.textContent = `Забрать +${numC(DAILY[day])} ¢`;
     else {
       const left = DAY - (Date.now() - state.lastDaily);
       const h = Math.floor(left / 36e5), m = Math.floor(left % 36e5 / 6e4);
@@ -568,7 +575,7 @@
     for (const t of order) {
       const done = !!state.taskDone[t.id], p = Math.min(t.goal, t.prog(state)), rdy = taskReady(t);
       const row = el('div', 'up-row' + (done ? ' locked' : ''));
-      row.innerHTML = `<div class="up-ico gold">${ic(done ? 'check' : t.icon)}</div><div class="up-body"><strong>${t.name}</strong><span class="desc">+${fmtInt(t.reward)} ¢${t.goal > 1 ? ` · ${fmtInt(p)}/${fmtInt(t.goal)}` : ''}</span>${!done && t.goal > 1 ? `<div class="mini-track"><i style="width:${p / t.goal * 100}%"></i></div>` : ''}</div>`;
+      row.innerHTML = `<div class="up-ico gold">${ic(done ? 'check' : t.icon)}</div><div class="up-body"><strong>${t.name}</strong><span class="desc">+${numC(t.reward)} ¢${t.goal > 1 ? ` · ${fmtInt(p)}/${fmtInt(t.goal)}` : ''}</span>${!done && t.goal > 1 ? `<div class="mini-track"><i style="width:${p / t.goal * 100}%"></i></div>` : ''}</div>`;
       const b = el('button', 'up-buy');
       if (done) { b.className = 'up-buy owned'; b.innerHTML = ic('check'); b.disabled = true; }
       else if (rdy) { b.classList.add('can'); b.textContent = 'Забрать'; b.addEventListener('click', () => claimTask(t)); }
@@ -581,7 +588,7 @@
     if (!taskReady(t)) return;
     state.taskDone[t.id] = true; earn(t.reward);
     save(); haptic('success'); tickSound(820);
-    toast(`${t.name}: +${fmtInt(t.reward)} ¢`);
+    toast(`${t.name}: +${numC(t.reward)} ¢`);
     render(true);
   }
   $('dailyBtn').addEventListener('click', () => {
@@ -592,7 +599,7 @@
     state.dailyDay = (state.dailyDay + 1) % 7; state.streak++;
     state.bestStreak = Math.max(state.bestStreak, state.streak);
     state.lastDaily = Date.now();
-    save(); haptic('success'); tickSound(820); render(true); toast('+' + fmtInt(reward) + ' ¢ за вход');
+    save(); haptic('success'); tickSound(820); render(true); toast('+' + numC(reward) + ' ¢ за вход');
   });
   $('promoForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -601,7 +608,7 @@
     if (!PROMO[code]) { haptic('crit'); return toast('Промокод не найден'); }
     if (state.promoUsed[code]) return toast('Этот промокод уже активирован');
     state.promoUsed[code] = true; earn(PROMO[code]); input.value = ''; input.blur();
-    save(); haptic('success'); renderPlay(); toast(`Промокод активирован: +${fmtInt(PROMO[code])} ¢`);
+    save(); haptic('success'); renderPlay(); toast(`Промокод активирован: +${numC(PROMO[code])} ¢`);
   });
   const inviteLink = () => `${CFG.botUrl}?start=ref${userId()}`;
   function copyText(text) {
@@ -620,8 +627,8 @@
 
   // ---------- рендер: магазин ----------
   function previewHTML(cat, item) {
-    if (cat === 'coins') { const p = item.pal; return `<div class="skin-preview" style="background:radial-gradient(circle at 34% 28%,${p[0]},${p[1]} 60%,${p[2]});color:${p[3]}">${logoSvg()}</div>`; }
-    if (cat === 'button') return `<div class="skin-preview" style="background:${BG[item.bg][0]}">${logoSvg()}</div>`;
+    if (cat === 'coins') return `<div class="skin-preview fx coin-pv" style="color:${item.pal[4]}">${logoSvg()}</div>`;
+    if (cat === 'button') return `<div class="skin-preview" style="background:${item.bg === 'theme' ? themeBtn(THEMES[(SKINS.interface.find(x => x.id === state.equipped.interface) || SKINS.interface[0]).theme])[0] : BG[item.bg][0]}">${logoSvg()}</div>`;
     if (cat === 'interface') { const t = THEMES[item.theme]; return `<div class="skin-preview" style="background:radial-gradient(circle at 34% 28%,${t.red2},${t.red} 55%,${t.red4})">${ic('palette')}</div>`; }
     return `<div class="skin-preview fx">${ic(item.icon)}</div>`;
   }
@@ -641,14 +648,15 @@
       if (equipped) { btn.classList.add('equipped-btn'); btn.textContent = 'Надето'; btn.disabled = true; }
       else if (owned) {
         btn.classList.add('buy'); btn.textContent = 'Надеть';
-        btn.addEventListener('click', () => { state.equipped[shopCat] = item.id; applySkins(); save(); haptic('buy'); renderShop(true); renderPlay(); });
+        btn.addEventListener('click', () => { state.equipped[shopCat] = item.id; if (shopCat === 'interface') state.equipped.button = 'b-red'; applySkins(); save(); haptic('buy'); renderShop(true); renderPlay(); });
       } else {
         btn.classList.add('buy');
-        btn.innerHTML = `<span class="price-coin"></span>${num(item.price)}`;
+        btn.innerHTML = `${COIN}${numC(item.price)}`;
         if (state.coins < item.price) btn.disabled = true; else btn.classList.add('can');
         btn.addEventListener('click', () => {
           if (state.coins < item.price) return;
           state.coins -= item.price; state.owned.push(item.id); state.equipped[shopCat] = item.id;
+          if (shopCat === 'interface') state.equipped.button = 'b-red';
           applySkins(); save(); haptic('success'); tickSound(820);
           renderShop(true); renderPlay(); toast(item.name + ' — куплено и надето');
         });
@@ -664,16 +672,16 @@
     $('profileId').textContent = 'ID ••• ' + id.slice(-4);
     const lvl = playerLevel();
     $('pLevelName').textContent = 'Уровень ' + lvl;
-    $('pLevelNext').textContent = `До ${lvl + 1}: ${num(toNextLevel())} ¢`;
+    $('pLevelNext').textContent = `До ${lvl + 1}: ${numC(toNextLevel())} ¢`;
     $('pLevelFill').style.width = Math.round(levelProgress() * 100) + '%';
     $('pTaps').textContent = fmtInt(state.taps);
-    $('pTotal').textContent = num(state.totalEarned);
-    $('pBestRun').textContent = num(state.bestRun);
+    $('pTotal').textContent = numC(state.totalEarned);
+    $('pBestRun').textContent = numC(state.bestRun);
     $('pCrits').textContent = fmtInt(state.crits);
     $('pDays').textContent = state.daysPlayed;
     $('pStreak').textContent = state.bestStreak;
     document.querySelectorAll('[data-toggle]').forEach(b => b.setAttribute('aria-pressed', String(!!state[b.dataset.toggle])));
-    $('channelRowSub').textContent = state.taskDone.t1 ? 'Новости и промокоды' : `Подпишись — +${fmtInt(TASKS[0].reward)} ¢`;
+    $('channelRowSub').textContent = state.taskDone.t1 ? 'Новости и промокоды' : `Подпишись — +${numC(TASKS[0].reward)} ¢`;
 
     const prog = a => Math.min(1, metric[a.m]() / a.goal);
     const sig = ACH.map(a => state.achievements[a.id] ? 'x' : Math.floor(prog(a) * 5)).join('');
@@ -689,17 +697,18 @@
       const t = el('button', 'ach' + (on ? ' on' : ''));
       t.title = a.name;
       t.innerHTML = `${ic(a.icon)}<span class="ach-bar"><i style="width:${prog(a) * 100}%"></i></span>`;
-      t.addEventListener('click', () => toast(`${a.name} — ${a.desc}${on ? ' ✓' : ` (${num(Math.min(metric[a.m](), a.goal))}/${num(a.goal)})`}`));
+      t.addEventListener('click', () => toast(`${a.name} — ${a.desc}${on ? ' ✓' : ` (${achVal(a, Math.min(metric[a.m](), a.goal))}/${achVal(a, a.goal)})`}`));
       grid.appendChild(t);
     }
   }
+  const achVal = (a, v) => a.m === 'earned' ? numC(v) : num(v);
   function openAchievements() {
     const list = el('div', 'ach-list');
     const sorted = [...ACH].sort((a, b) => (state.achievements[b.id] ? 1 : 0) - (state.achievements[a.id] ? 1 : 0));
     for (const a of sorted) {
       const on = !!state.achievements[a.id], cur = Math.min(metric[a.m](), a.goal);
       const r = el('div', 'ach-row' + (on ? ' on' : ''));
-      r.innerHTML = `<div class="up-ico">${ic(on ? a.icon : 'lock')}</div><div class="up-body"><strong>${a.name}</strong><span class="desc">${a.desc}${on ? '' : ` · ${num(cur)}/${num(a.goal)}`}</span>${on ? '' : `<div class="mini-track"><i style="width:${cur / a.goal * 100}%"></i></div>`}</div><span class="rw">${on ? ic('check') : '+' + num(a.reward)}</span>`;
+      r.innerHTML = `<div class="up-ico">${ic(on ? a.icon : 'lock')}</div><div class="up-body"><strong>${a.name}</strong><span class="desc">${a.desc}${on ? '' : ` · ${achVal(a, cur)}/${achVal(a, a.goal)}`}</span>${on ? '' : `<div class="mini-track"><i style="width:${cur / a.goal * 100}%"></i></div>`}</div><span class="rw">${on ? ic('check') : '+' + numC(a.reward)}</span>`;
       list.appendChild(r);
     }
     openSheet('Достижения', list, [{ label: 'Закрыть', primary: true }], 'trophy');
@@ -709,7 +718,7 @@
     for (const a of ACH) if (!state.achievements[a.id] && metric[a.m]() >= a.goal) { state.achievements[a.id] = Date.now(); earn(a.reward); got.push(a); }
     if (!got.length) return;
     save(); haptic('success'); tickSound(880);
-    toast(got.length === 1 ? `Достижение «${got[0].name}» · +${fmtInt(got[0].reward)} ¢` : `Новых достижений: ${got.length} · +${fmtInt(got.reduce((s, a) => s + a.reward, 0))} ¢`);
+    toast(got.length === 1 ? `Достижение «${got[0].name}» · +${numC(got[0].reward)} ¢` : `Новых достижений: ${got.length} · +${numC(got.reduce((s, a) => s + a.reward, 0))} ¢`);
   }
   $('achAll').addEventListener('click', openAchievements);
   document.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', () => {
@@ -728,10 +737,10 @@
   function openChannel() {
     const t = TASKS[0];
     const body = `<p>Новости игры, промокоды на монеты, ивенты и розыгрыши скинов — всё в канале <b>${esc(CFG.channelName)}</b>.</p>
-      <ul class="perks"><li>${ic('gift')}+${fmtInt(t.reward)} ¢ за подписку</li><li>${ic('ticket')}Промокоды на монеты</li><li>${ic('trophy')}Ивенты и розыгрыши скинов</li></ul>`;
+      <ul class="perks"><li>${ic('gift')}+${numC(t.reward)} ¢ за подписку</li><li>${ic('ticket')}Промокоды на монеты</li><li>${ic('trophy')}Ивенты и розыгрыши скинов</li></ul>`;
     const actions = [];
     if (!state.channelVisited) actions.push({ label: 'Подписаться', primary: true, fn: () => subscribeThen(openChannel) });
-    else if (!state.taskDone.t1) actions.push({ label: `Забрать +${fmtInt(t.reward)} ¢`, primary: true, fn: () => claimTask(t) });
+    else if (!state.taskDone.t1) actions.push({ label: `Забрать +${numC(t.reward)} ¢`, primary: true, fn: () => claimTask(t) });
     else actions.push({ label: 'Открыть канал', primary: true, fn: () => openLink(CFG.channelUrl) });
     actions.push({ label: 'Позже' });
     openSheet('Канал CoinClick', body, actions, 'send');
@@ -783,7 +792,7 @@
     openSheet('Уведомления', list, [{ label: 'Закрыть' }], 'bell');
   });
   $('withdrawBtn').addEventListener('click', () => {
-    if (state.coins < WITHDRAW_MIN) return toast('Нужно минимум ' + num(WITHDRAW_MIN) + ' ¢');
+    if (state.coins < WITHDRAW_MIN) return toast('Нужно минимум ' + numC(WITHDRAW_MIN) + ' ¢');
     openSheet('Вывод недоступен', `<p>Это игровой прототип: монеты нельзя обменять на деньги, выплаты не производятся. CHF показан только для справки.</p>`, [{ label: 'Понятно', primary: true }], 'info');
   });
   $('resetBtn').addEventListener('click', () => openSheet('Сбросить прогресс?', '<p>Все монеты, улучшения, скины и достижения будут удалены без возможности восстановления.</p>',
@@ -807,7 +816,7 @@
     lastTick = now;
     const income = perSecond() * dt;
     if (income > 0) earn(income);
-    if (announce && dt > 60 && income >= 1) toast('Пока тебя не было: +' + num(income) + ' ¢');
+    if (announce && dt > 60 && income >= 1) toast('Пока тебя не было: +' + numC(income) + ' ¢');
     state.lastSeen = now;
   }
   let tickN = 0;

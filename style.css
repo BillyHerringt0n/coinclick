@@ -10,7 +10,7 @@
   --grad:linear-gradient(160deg,var(--red2),var(--red3));
   --gold:#f5c451; --green:#4ade80;
   /* цвет монет меняется скином «Монеты» */
-  --coin-hi:#ffe08a; --coin:#e8a920; --coin-lo:#a86f00; --coin-ink:#5c3c00;
+  --coin-hi:#ffe08a; --coin:#e8a920; --coin-lo:#a86f00; --coin-ink:#5c3c00; --coin-sym:#f5c451;
 }
 html,body{margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Inter,sans-serif;background:var(--bg);color:var(--txt);min-height:100dvh;user-select:none;-webkit-user-select:none;overflow:hidden;-webkit-font-smoothing:antialiased}
@@ -51,7 +51,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 .screen-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 16px}
 .screen-title{margin:0;font-size:24px;letter-spacing:-.02em}
 .screen-sub{font-size:12px;color:var(--txt3);margin-top:3px}
-.bal-chip{display:flex;align-items:center;gap:7px;flex-shrink:0;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+.bal-chip{display:flex;align-items:center;gap:7px;flex-shrink:0;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 9px;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
 .section-h{font-size:15px;margin:22px 0 10px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
 .section-h::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--red)}
 .list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px}
@@ -59,9 +59,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 .list-count{font-size:12px;font-weight:700;color:var(--txt3);font-variant-numeric:tabular-nums}
 
 /* ---------- coin ---------- */
-.coin-ico{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--coin-hi),var(--coin) 62%,var(--coin-lo));display:grid;place-items:center;font-size:17px;font-weight:900;color:var(--coin-ink);box-shadow:0 0 0 2px rgba(255,255,255,.06),0 4px 14px rgba(0,0,0,.35);flex-shrink:0}
-.coin-ico.sm{width:24px;height:24px;font-size:12px;box-shadow:none}
-.price-coin{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 34% 30%,var(--coin-hi),var(--coin) 70%);flex-shrink:0}
+.coin-ico{width:36px;height:36px;display:grid;place-items:center;color:var(--coin-sym);filter:drop-shadow(0 0 12px color-mix(in srgb,var(--coin-sym) 40%,transparent));flex-shrink:0}
+.coin-ico .logo,.price-coin .logo{width:100%;height:100%}
+.coin-ico.sm{width:19px;height:19px;filter:none}
+.price-coin{display:inline-grid;width:15px;height:15px;color:var(--coin-sym);flex-shrink:0}
+.up-buy.can .price-coin,.skin-btn.can .price-coin{color:#fff}
 
 /* ---------- play ---------- */
 #screen-play.active{display:flex;flex-direction:column;min-height:100%}
@@ -250,6 +252,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 .eq-flag .i{width:12px;height:12px;stroke-width:3}
 .skin-preview{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 -6px 12px rgba(0,0,0,.25),inset 0 4px 8px rgba(255,255,255,.18);margin-bottom:2px}
 .skin-preview .logo{width:40px;height:40px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.skin-preview.coin-pv .logo{width:44px;height:44px;filter:drop-shadow(0 0 10px currentColor)}
 .skin-preview .i{width:30px;height:30px}
 .skin-preview.fx{background:radial-gradient(circle at 50% 40%,var(--card2),#101015);color:var(--gold);box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 0 0 1px var(--line2)}
 .skin-name{font-size:13px;font-weight:800}
