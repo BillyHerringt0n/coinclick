@@ -12,7 +12,7 @@
   // Telegram держит старый index.html в кэше, и тот грузит старые скрипты. При запуске сверяемся
   // с version.json (без кэша) и, если вышла новая версия, один раз перезагружаемся с новым адресом.
   // hash (tgWebAppData) и параметры Telegram сохраняются. Номер меняет tools/bump-version.mjs.
-  const BUILD = '20261209a';
+  const BUILD = '20261209b';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
     .then(j => {
@@ -104,7 +104,7 @@
       { id: 'i-violet', name: 'Violet', price: 15000, theme: 'violet' }
     ],
     effect: [
-      { id: 'e-coins', name: 'Монеты', price: 0, icon: 'coins' },
+      { id: 'e-coins', name: 'Без эффекта', price: 0, icon: 'coins' },
       { id: 'e-sparks', name: 'Искры', price: 3500, icon: 'sparkles' },
       { id: 'e-stars', name: 'Звёзды', price: 10000, icon: 'star' }
     ]
@@ -429,8 +429,9 @@
     p.appendChild(txt);
     txt.addEventListener('animationend', () => txt.remove());
     setTimeout(() => txt.remove(), 1700);
-    const n = kind === 'crit' ? 9 : kind === 'double' ? 6 : 4;
-    const cls = effect === 'e-sparks' ? 'fx-spark' : effect === 'e-stars' ? 'fx-star' : 'fx-coin';
+    // по умолчанию частиц нет — только купленные эффекты (искры, звёзды)
+    const cls = effect === 'e-sparks' ? 'fx-spark' : effect === 'e-stars' ? 'fx-star' : '';
+    const n = !cls ? 0 : kind === 'crit' ? 9 : kind === 'double' ? 6 : 4;
     for (let i = 0; i < n; i++) {
       const c = el('div', cls);
       const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 70;

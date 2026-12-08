@@ -157,6 +157,7 @@
     ['Тема', 'Theme', 'Thema', 'Thème', 'Tema', 'Thema'],
     ['Эффекты', 'Effects', 'Effekte', 'Effets', 'Efectos', 'Effecten'],
     ['Под тему', 'Match theme', 'Wie Thema', 'Selon le thème', 'Según el tema', 'Zoals thema'],
+    ['Без эффекта', 'No effect', 'Kein Effekt', 'Sans effet', 'Sin efecto', 'Geen effect'],
     ['Искры', 'Sparks', 'Funken', 'Étincelles', 'Chispas', 'Vonken'],
     ['Звёзды', 'Stars', 'Sterne', 'Étoiles', 'Estrellas', 'Sterren'],
     ['Цвет монет', 'Coin color', 'Münzfarbe', 'Couleur des pièces', 'Color de monedas', 'Muntkleur'],
