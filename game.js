@@ -484,8 +484,8 @@
     balEl.parentElement.style.fontSize = Math.min(40, Math.floor(520 / (balTxt.length + 2.5))) + 'px';
     document.querySelectorAll('.js-bal').forEach(e => { e.textContent = numC(state.coins); });
     $('balanceFiat').textContent = fmtCHF(state.coins);
-    // «за тап» — сколько реально даёт обычный тап сейчас, с учётом Heat
-    $('statPerTap').textContent = '+' + numC(Math.max(1, Math.round(perTap() * heatMult() * 10) / 10));
+    // «за тап» — базовая сила тапа от улучшений и бонусов; Heat, криты и комбо сюда не входят
+    $('statPerTap').textContent = '+' + numC(Math.max(1, Math.round(perTap() * 10) / 10));
     $('statPerHour').textContent = numC(perHour());
     $('statCrit').textContent = Math.round(state.critChance * 100) + '%';
     const heat = Math.round(state.heat);
@@ -537,7 +537,7 @@
     return p.join(',');
   }
   function renderFinance(force) {
-    $('fsPerTap').textContent = '+' + numC(perTap());
+    $('fsPerTap').textContent = '+' + numC(Math.max(1, Math.round(perTap() * 10) / 10));
     $('fsCrit').textContent = Math.round(state.critChance * 100) + '%';
     $('fsCombo').textContent = Math.round(comboChance() * 100) + '%';
     $('incomeHour').textContent = numC(perHour()) + ' ¢/час';
