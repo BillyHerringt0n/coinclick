@@ -9,7 +9,7 @@
   }, window.COINCLICK_CONFIG || {});
 
   // ---------- свежая версия ----------
-  const BUILD = '20261209i';
+  const BUILD = '20261210a';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
     .then(j => {
@@ -65,8 +65,8 @@
     { id: 'inv2', name: 'Сила Heat', icon: 'flame', desc: '+0,1 к множителю Heat', base: 2e5, mult: 2.5, unlockLvl: 9, max: 10 }
   ];
   const THEMES = {
-    red: { acc: '229,50,61', red: '#e5323d', red2: '#ff5a63', red3: '#c81f2b', red4: '#7a1d24', hi: '#ff7b83', lo: '#8e161e',
-      ui: ['#0d0a0b', '#151012', '#1b1416', '#231a1d', '#2d2226', '#3a2c31'] },
+    mint: { acc: '127,212,180', red: '#7fd4b4', red2: '#b5edda', red3: '#4f8f7b', red4: '#255548', hi: '#c2f5e3', lo: '#255548',
+      ui: ['#08090d', '#0e1015', '#12151c', '#171b23', '#262b35', '#333a46'] },
     blue: { acc: '45,127,232', red: '#2d7fe8', red2: '#5aa3ff', red3: '#1c5fc0', red4: '#173e73', hi: '#8ec9ff', lo: '#0c3f80',
       ui: ['#080b12', '#0e1320', '#121a29', '#182234', '#212c42', '#2c3a55'] },
     violet: { acc: '139,77,230', red: '#8b4de6', red2: '#b07bff', red3: '#6a30c4', red4: '#3f1d70', hi: '#cfa9ff', lo: '#3f1d70',
@@ -93,7 +93,7 @@
       { id: 'b-azure', name: 'Azure', price: 20000, bg: 'azure' }
     ],
     interface: [
-      { id: 'i-dark', name: 'Scarlet', price: 0, theme: 'red' },
+      { id: 'i-dark', name: 'Mint', price: 0, theme: 'mint' },
       { id: 'i-crimson', name: 'Ocean', price: 6000, theme: 'blue' },
       { id: 'i-violet', name: 'Violet', price: 15000, theme: 'violet' }
     ],
@@ -285,8 +285,8 @@
     try {
       tg.ready(); tg.expand();
       if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
-      if (tg.setHeaderColor) tg.setHeaderColor('#0b0b0e');
-      if (tg.setBackgroundColor) tg.setBackgroundColor('#0b0b0e');
+      if (tg.setHeaderColor) tg.setHeaderColor(THEMES.mint.ui[0]);
+      if (tg.setBackgroundColor) tg.setBackgroundColor(THEMES.mint.ui[0]);
       fitScreen();
       if (tg.onEvent) tg.onEvent('viewportChanged', fitScreen);
     } catch (_) {}

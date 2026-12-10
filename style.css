@@ -1,14 +1,14 @@
 /* ===== CoinClick — premium dark tap game ===== */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
-  --bg:#0b0b0e; --bg2:#121218; --card:#16161d; --card2:#1d1d26;
-  --line:#25252e; --line2:#31313c;
+  --bg:#08090d; --bg2:#0e1015; --card:#12151c; --card2:#171b23;
+  --line:#262b35; --line2:#333a46;
   --txt:#f3f3f6; --txt2:#9c9ca8; --txt3:#65656f;
   /* акцент меняется скином «Тема» */
-  --acc:229,50,61; --red:#e5323d; --red2:#ff5a63; --red3:#c81f2b; --red4:#7a1d24;
+  --acc:127,212,180; --red:#7fd4b4; --red2:#b5edda; --red3:#4f8f7b; --red4:#255548;
   --red-dim:rgba(var(--acc),.14);
   --grad:linear-gradient(160deg,var(--red2),var(--red3));
-  --gold:#f5c451; --green:#4ade80;
+  --gold:#f5c451; --green:#4ade80; --danger:#f18993;
   /* цвет монет меняется скином «Монеты» */
   --coin-hi:#ffe08a; --coin:#e8a920; --coin-lo:#a86f00; --coin-ink:#5c3c00; --coin-sym:#f5c451;
 }
@@ -89,16 +89,20 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 @keyframes heatPulse{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 .heat-caption{text-align:center;font-size:11px;color:var(--txt3);margin-top:7px;min-height:14px}
 
-.button-stage{position:relative;width:100%;height:290px;display:grid;place-items:center;flex-shrink:0}
+.button-stage{
+  --stage-size:292px;--tap-size:232px;
+  position:relative;width:100%;height:var(--stage-size);
+  display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;flex-shrink:0
+}
 .button-stage>*{grid-area:1/1}
 @property --heat{syntax:'<number>';inherits:true;initial-value:0}
 .button-stage{--heat:0}
-.aura{width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(var(--acc),calc(.16 + var(--heat) * .0022)),transparent 64%);animation:auraBreathe 3s ease-in-out infinite;pointer-events:none}
+.aura{width:min(100%,calc(var(--stage-size) - 14px));aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(var(--acc),calc(.16 + var(--heat) * .0022)),transparent 64%);animation:auraBreathe 3s ease-in-out infinite;pointer-events:none}
 @keyframes auraBreathe{0%,100%{transform:scale(.95);opacity:.7}50%{transform:scale(1.05);opacity:1}}
 .ring{border-radius:50%;border:1px solid rgba(var(--acc),.2);pointer-events:none}
-.ring-1{width:268px;height:268px;border-color:rgba(var(--acc),.12)}
+.ring-1{width:min(96%,calc(var(--stage-size) - 23px));aspect-ratio:1;border-color:rgba(var(--acc),.12)}
 /* кольцо нагрева вокруг кнопки: заполняется вместе с Heat */
-.heat-ring{width:236px;height:236px;border-radius:50%;pointer-events:none;
+.heat-ring{width:min(92%,calc(var(--tap-size) + 18px));aspect-ratio:1;border-radius:50%;pointer-events:none;
   background:conic-gradient(var(--red2) calc(var(--heat) * 1%),rgba(var(--acc),.13) 0);
   -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));
   filter:drop-shadow(0 0 6px rgba(var(--acc),.55))}
@@ -106,9 +110,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 @keyframes ringHot{50%{filter:drop-shadow(0 0 14px rgba(var(--acc),.95))}}
 @keyframes spin{to{transform:rotate(360deg)}}
 /* кнопка-монета: рифлёный гурт, утопленная середина, блик и пробегающий свет */
-.main-btn{position:relative;width:200px;height:200px;border-radius:50%;display:grid;place-items:center;color:#fff;overflow:hidden;
-  background:radial-gradient(circle at 34% 26%,#ff7b83,#e5323d 46%,#8e161e 100%);
-  box-shadow:0 20px 50px var(--glow,rgba(229,50,61,.35)),0 0 0 5px rgba(0,0,0,.42),0 0 0 6px rgba(255,255,255,.06),inset 0 -14px 28px rgba(0,0,0,.4),inset 0 10px 22px rgba(255,255,255,.2);
+.main-btn{position:relative;width:min(86%,var(--tap-size));aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#fff;overflow:hidden;
+  background:radial-gradient(circle at 34% 26%,#c2f5e3,var(--red) 46%,var(--red4) 100%);
+  box-shadow:0 20px 50px var(--glow,rgba(var(--acc),.35)),0 0 0 5px rgba(0,0,0,.42),0 0 0 6px rgba(255,255,255,.06),inset 0 -14px 28px rgba(0,0,0,.4),inset 0 10px 22px rgba(255,255,255,.2);
   touch-action:manipulation;-webkit-touch-callout:none;transition:filter .2s}
 .main-btn>*{grid-area:1/1}
 .main-btn.pressed{animation:btnPress .18s ease-out}
@@ -119,13 +123,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 .btn-face{position:absolute;inset:15px;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.1),transparent 62%);
   box-shadow:inset 0 3px 6px rgba(0,0,0,.38),inset 0 -2px 0 rgba(255,255,255,.22),0 1px 0 rgba(255,255,255,.22),0 -1px 0 rgba(0,0,0,.25)}
-.btn-shine{position:absolute;top:22px;left:38px;width:96px;height:50px;border-radius:50%;pointer-events:none;
+.btn-shine{position:absolute;top:11%;left:19%;width:48%;height:25%;border-radius:50%;pointer-events:none;
   background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.5),transparent 70%);transform:rotate(-28deg);filter:blur(3px)}
 .btn-sweep{position:absolute;inset:0;border-radius:50%;pointer-events:none;
   background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.26) 50%,transparent 58%) no-repeat;background-size:260% 100%;
   animation:sweep 5s ease-in-out infinite}
 @keyframes sweep{0%,62%{background-position:180% 0}86%,100%{background-position:-80% 0}}
-.btn-logo{position:relative;width:100px;height:100px;pointer-events:none;color:rgba(255,255,255,.97);
+.btn-logo{position:relative;width:50%;height:50%;pointer-events:none;color:rgba(255,255,255,.97);
   filter:drop-shadow(0 -1px 0 rgba(255,255,255,.45)) drop-shadow(0 3px 0 rgba(0,0,0,.26)) drop-shadow(0 10px 14px rgba(0,0,0,.32))}
 
 .particles{position:absolute;inset:0;pointer-events:none;overflow:visible}
@@ -369,8 +373,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 .lang-seg{flex-shrink:0}
 .lang-seg button{padding:5px 7px;font-size:11px;min-width:29px}
 .row-label small{display:block;font-size:11px;font-weight:500;color:var(--txt3);margin-top:2px}
-.row-btn.danger .row-label,.row-btn.danger .row-ico{color:var(--red2)}
-.row-btn.danger .row-ico{background:var(--red-dim)}
+.row-btn.danger .row-label,.row-btn.danger .row-ico{color:var(--danger)}
+.row-btn.danger .row-ico{background:rgba(241,137,147,.14)}
 .switch{position:relative;width:44px;height:26px;border-radius:13px;background:var(--line2);flex-shrink:0;transition:background .2s}
 .switch::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .2s}
 .row-btn[aria-pressed="true"] .switch{background:var(--red)}
@@ -452,7 +456,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 .wd-max{background:linear-gradient(180deg,rgba(var(--acc),.3),rgba(var(--acc),.12));border:1px solid rgba(var(--acc),.6);color:#fff;border-radius:10px;padding:9px 16px;font-weight:800;font-size:13px;flex-shrink:0}
 .wd-max:active{background:rgba(var(--acc),.4)}
 .wd-hint{font-size:11.5px;color:var(--txt3);margin:0 2px 2px;min-height:15px}
-.wd-hint.err{color:var(--red2)}
+.wd-hint.err{color:var(--danger)}
 .wd-search{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 13px;margin-bottom:12px}
 .wd-search .i{width:18px;height:18px;color:var(--txt3);flex-shrink:0}
 .wd-search input{flex:1;background:none;border:0;color:var(--txt);font-size:13.5px;outline:none}
@@ -480,7 +484,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 .wd-field label{display:block;font-size:12px;font-weight:700;color:var(--txt2);margin:0 2px 6px}
 .wd-field input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--txt);font-size:14px;outline:none;font-variant-numeric:tabular-nums}
 .wd-field input:focus{border-color:rgba(var(--acc),.5)}
-.wd-field input.bad{border-color:var(--red3)}
+.wd-field input.bad{border-color:var(--danger)}
 .wd-field input::placeholder{color:var(--txt3)}
 .wd-field .wd-count{text-align:right;font-size:11px;color:var(--txt3);margin:5px 2px 0}
 .wd-form-actions{margin-top:4px}
@@ -499,18 +503,15 @@ html.c1 #screen-play.active{padding-bottom:10px}
 html.c1 .balance-line{margin-top:2px;gap:5px}
 html.c1 .heat-wrap{margin-top:8px;padding:8px 13px}
 html.c1 .heat-caption{display:none}
-html.c1 .button-stage{height:176px}
-html.c1 .button-stage>.aura,html.c1 .button-stage>.ring,html.c1 .button-stage>.heat-ring,html.c1 .button-stage>.main-btn{zoom:.7}
+html.c1 .button-stage{--stage-size:206px;--tap-size:174px}
 html.c1 .tap-stats{margin-top:6px}
 html.c1 .withdraw-btn{margin-top:8px;padding:13px}
 html.c1 .disclaimer{margin-top:6px;font-size:10px;line-height:1.35}
 html.c2 .balance-main{font-size:32px}
 html.c2 .balance-fiat{padding:2px 11px;font-size:12px}
-html.c2 .button-stage{height:146px}
-html.c2 .button-stage>.aura,html.c2 .button-stage>.ring,html.c2 .button-stage>.heat-ring,html.c2 .button-stage>.main-btn{zoom:.58}
+html.c2 .button-stage{--stage-size:180px;--tap-size:150px}
 html.c2 .tap-stats{padding:7px 0}
 html.c2 .withdraw-btn{padding:11px}
 html.c3 .heat-wrap{margin-top:6px;padding:7px 12px}
-html.c3 .button-stage{height:128px}
-html.c3 .button-stage>.aura,html.c3 .button-stage>.ring,html.c3 .button-stage>.heat-ring,html.c3 .button-stage>.main-btn{zoom:.5}
+html.c3 .button-stage{--stage-size:156px;--tap-size:128px}
 html.c3 .disclaimer{margin-top:4px}
