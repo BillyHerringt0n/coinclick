@@ -9,7 +9,7 @@
   }, window.COINCLICK_CONFIG || {});
 
   // ---------- свежая версия ----------
-  const BUILD = '20261212c';
+  const BUILD = '20261212m';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
     .then(j => {
@@ -77,20 +77,14 @@
     { id: 'inv2', name: 'Сила Heat', icon: 'flame', desc: '+0,1 к множителю Heat', base: 2e5, mult: 2.5, unlockLvl: 9, max: 10 }
   ];
   const THEMES = {
-    mint: { acc: '127,212,180', red: '#7fd4b4', red2: '#b5edda', red3: '#4f8f7b', red4: '#255548', hi: '#c2f5e3', lo: '#255548',
+    mint: { acc: '127,212,180', red: '#7fd4b4', red2: '#b5edda', red3: '#4f8f7b', red4: '#255548',
       ui: ['#08090d', '#0e1015', '#12151c', '#171b23', '#262b35', '#333a46'] },
-    blue: { acc: '45,127,232', red: '#2d7fe8', red2: '#5aa3ff', red3: '#1c5fc0', red4: '#173e73', hi: '#8ec9ff', lo: '#0c3f80',
+    blue: { acc: '45,127,232', red: '#2d7fe8', red2: '#5aa3ff', red3: '#1c5fc0', red4: '#173e73',
       ui: ['#080b12', '#0e1320', '#121a29', '#182234', '#212c42', '#2c3a55'] },
-    violet: { acc: '139,77,230', red: '#8b4de6', red2: '#b07bff', red3: '#6a30c4', red4: '#3f1d70', hi: '#cfa9ff', lo: '#3f1d70',
+    violet: { acc: '139,77,230', red: '#8b4de6', red2: '#b07bff', red3: '#6a30c4', red4: '#3f1d70',
       ui: ['#0b0912', '#120f1e', '#181428', '#201a34', '#2a2342', '#362d54'] }
   };
   const UI_VARS = ['--bg', '--bg2', '--card', '--card2', '--line', '--line2'];
-  const themeBtn = t => [`radial-gradient(circle at 34% 26%,${t.hi},${t.red} 46%,${t.lo} 100%)`, `rgba(${t.acc},.38)`];
-  const BG = {
-    obsidian: ['radial-gradient(circle at 34% 26%,#5a5a6e,#23232c 55%,#101014 100%)', 'rgba(140,140,170,.22)', '#c9c9d6'],
-    gold: ['radial-gradient(circle at 34% 26%,#ffe29a,#e8a920 48%,#8a5f00 100%)', 'rgba(245,196,81,.35)', '#f5c451'],
-    azure: ['radial-gradient(circle at 34% 26%,#8ec9ff,#1d6fd1 48%,#0c3f80 100%)', 'rgba(45,127,232,.38)', '#5aa3ff']
-  };
   const SKINS = {
     coins: [
       { id: 'c-gold', name: 'Aurum', price: 0, pal: ['#ffe08a', '#e8a920', '#a86f00', '#5c3c00', '#f5c451'] },
@@ -417,8 +411,7 @@
     const c = find('coins').pal;
     root.setProperty('--coin-hi', c[0]); root.setProperty('--coin', c[1]); root.setProperty('--coin-lo', c[2]); root.setProperty('--coin-ink', c[3]); root.setProperty('--coin-sym', c[4]);
     const bs = find('button');
-    const [bg, glow] = bs.bg === 'theme' ? themeBtn(th) : BG[bs.bg];
-    const btn = $('tapBtn'); btn.style.setProperty('--finish', bg); btn.style.setProperty('--glow', glow);
+    $('tapBtn').dataset.finish = bs.bg;
     effect = find('effect').id;
   }
   function applyPrefs() { document.body.classList.toggle('no-anim', !state.anim); }
@@ -461,8 +454,9 @@
       p.appendChild(c);
       setTimeout(() => c.remove(), 950);
     }
-    const btn = $('tapBtn');
-    btn.classList.remove('pressed'); void btn.offsetWidth; btn.classList.add('pressed');
+    tapBtn.classList.remove('pressed');
+    void tapBtn.offsetWidth;
+    tapBtn.classList.add('pressed');
   }
   const RAIN_AFTER = 3, RAIN_HEAT = 95;
   let hotFor = 0, rainAcc = 0;
@@ -513,9 +507,15 @@
     renderPlay();
   }
   const tapBtn = $('tapBtn');
-  tapBtn.addEventListener('pointerdown', e => { e.preventDefault(); doTap({ x: e.clientX, y: e.clientY }); });
+  tapBtn.addEventListener('pointerdown', e => { if (e.button !== 0) return; e.preventDefault(); doTap({ x: e.clientX, y: e.clientY }); });
   tapBtn.addEventListener('contextmenu', e => e.preventDefault());
-  tapBtn.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); doTap(); } });
+  tapBtn.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    if (!e.repeat) doTap();
+  });
+  // Screen readers activate a button without a pointer event.
+  tapBtn.addEventListener('click', e => { if (e.detail === 0) doTap(); });
 
   // ---------- уведомления ----------
   const dailyBroken = () => state.lastDaily && Date.now() - state.lastDaily > 2 * DAY;
@@ -542,7 +542,6 @@
     $('statPerHour').textContent = numC(perHour());
     $('statCrit').textContent = Math.round(state.critChance * 100) + '%';
     const heat = Math.round(state.heat);
-    $('btnStage').classList.toggle('hot', heat >= 100);
     $('heatTrack').classList.toggle('full', heat >= 100);
     $('heatWrap').classList.toggle('warm', heat > 0);
     $('heatWrap').classList.toggle('hot', heat >= 100);
@@ -789,8 +788,9 @@
   function previewHTML(cat, item) {
     if (cat === 'coins') return `<div class="skin-preview fx coin-pv" style="color:${item.pal[4]}">${logoSvg()}</div>`;
     if (cat === 'button') {
-      const col = item.bg === 'theme' ? THEMES[(SKINS.interface.find(x => x.id === state.equipped.interface) || SKINS.interface[0]).theme].red2 : BG[item.bg][2];
-      return `<div class="skin-preview fx coin-pv btn-pv" style="color:${col}"><i class="pv-ring"></i><svg class="logo" fill="currentColor"><use href="#avenor"/></svg></div>`;
+      return `<div class="main-btn tap-key key-sample" data-finish="${item.bg}" aria-hidden="true">
+        <span class="btn-rim"></span><span class="btn-face"></span><svg class="btn-logo"><use href="#logo"/></svg>
+      </div>`;
     }
     if (cat === 'interface') {
       const t = THEMES[item.theme];

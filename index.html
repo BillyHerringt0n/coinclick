@@ -5,16 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
   <meta name="theme-color" content="#08090d"><title>AvenorClick — игра</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="style.css?v=20261212c">
+  <link rel="stylesheet" href="style.css?v=20261212m">
 </head>
 <body>
 <!-- ================= SVG: логотип и иконки ================= -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <symbol id="avenor" viewBox="45 105 251 171"><path d="M53 231 121 114Q122 112 125 112H167Q170 112 171 114L209 179Q210 181 209 183L193 211Q191 214 189 211L153 148Q151 145 149 148L100 233Q99 235 96 235H55Q51 235 53 231ZM131 198 147 170Q149 167 151 170L188 235Q190 238 192 235L244 145Q245 143 248 143H289Q293 143 291 147L221 267Q220 269 217 269H173Q170 269 169 267L131 202Q130 200 131 198Z"/></symbol>
-    <linearGradient id="metal" x1="0" x2=".7" y1="0" y2="1">
-      <stop stop-color="#fff"/><stop offset=".48" stop-color="var(--red2)"/><stop offset=".5" stop-color="var(--red)"/><stop offset="1" stop-color="var(--red3)"/>
-    </linearGradient>
     <symbol id="logo" viewBox="0 0 100 100">
       <path d="M69.4 30.7A26 26 0 1 0 69.4 69.3" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"/>
       <path d="M56 12v9M56 79v9" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
@@ -114,18 +110,11 @@
           <div class="aura"></div>
           <div class="ring ring-1"></div>
           <div class="heat-ring" aria-hidden="true"></div>
-          <button class="main-btn" id="tapBtn" aria-label="Заработать монеты">
+          <button type="button" class="main-btn tap-key" id="tapBtn" aria-label="Заработать монеты">
             <span class="btn-rim"></span>
             <span class="btn-face"></span>
-            <span class="btn-sweep"></span>
             <span class="btn-shine"></span>
-            <svg class="btn-logo" viewBox="0 0 200 200" aria-hidden="true">
-              <defs><path id="mintArc" d="M25 100 A75 75 0 0 1 175 100"/></defs>
-              <text text-anchor="middle" fill="currentColor" font-size="10" letter-spacing="3.2" font-weight="700"><textPath href="#mintArc" startOffset="50%">AVENORCLICK</textPath></text>
-              <use href="#avenor" x="46" y="68" width="108" height="74" fill="var(--red4)"/>
-              <use href="#avenor" x="46" y="64" width="108" height="74" fill="url(#metal)"/>
-              <path d="M76 171h12m24 0h12m-24-6 2 4 4 2-4 2-2 4-2-4-4-2 4-2z" stroke="currentColor" fill="currentColor"/>
-            </svg>
+            <svg class="btn-logo"><use href="#logo"/></svg>
           </button>
           <div class="particles" id="particles" aria-hidden="true"></div>
         </div>
@@ -325,9 +314,9 @@
 </div>
 <div class="rain" id="rain" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="config.js?v=20261212c"></script>
-<script src="i18n.js?v=20261212c"></script>
-<script src="admin.js?v=20261212c"></script>
-<script src="game.js?v=20261212c"></script>
+<script src="config.js?v=20261212m"></script>
+<script src="i18n.js?v=20261212m"></script>
+<script src="admin.js?v=20261212m"></script>
+<script src="game.js?v=20261212m"></script>
 </body>
 </html>

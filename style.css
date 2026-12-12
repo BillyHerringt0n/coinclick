@@ -95,7 +95,19 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
   display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;flex-shrink:0
 }
 .button-stage>*{grid-area:1/1}
-@property --heat{syntax:'<number>';inherits:true;initial-value:0}
+/* Coin and silver bezel, shared with the finish previews. */
+.tap-key {
+  --key:var(--red);
+  --light:var(--red2);
+  --edge:var(--red4);
+  position:relative;
+  border-radius:50%;
+  aspect-ratio:1;
+  background:none;
+}
+.tap-key[data-finish="obsidian"]{--key:#818d9f;--light:#dddfea;--edge:#303743}
+.tap-key[data-finish="gold"]{--key:#edb34d;--light:#ffe4a0;--edge:#865319}
+.tap-key[data-finish="azure"]{--key:#509eff;--light:#96ceff;--edge:#124b99}
 .button-stage{--heat:0}
 .aura{width:min(100%,calc(var(--stage-size) - 14px));aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(var(--acc),calc(.16 + var(--heat) * .0022)),transparent 64%);animation:auraBreathe 3s ease-in-out infinite;pointer-events:none}
 @keyframes auraBreathe{0%,100%{transform:scale(.95);opacity:.7}50%{transform:scale(1.05);opacity:1}}
@@ -109,29 +121,42 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 .button-stage.hot .heat-ring{animation:ringHot 1s ease-in-out infinite}
 @keyframes ringHot{50%{filter:drop-shadow(0 0 14px rgba(var(--acc),.95))}}
 @keyframes spin{to{transform:rotate(360deg)}}
-/* кнопка-монета: рифлёный гурт, утопленная середина, блик и пробегающий свет */
-.main-btn{position:relative;width:min(86%,var(--tap-size));aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#fff;overflow:hidden;
-  background:radial-gradient(circle at 34% 26%,#c2f5e3,var(--red) 46%,var(--red4) 100%);
-  box-shadow:0 20px 50px var(--glow,rgba(var(--acc),.35)),0 0 0 5px rgba(0,0,0,.42),0 0 0 6px rgba(255,255,255,.06),inset 0 -14px 28px rgba(0,0,0,.4),inset 0 10px 22px rgba(255,255,255,.2);
-  touch-action:manipulation;-webkit-touch-callout:none;transition:filter .2s}
-.main-btn>*{grid-area:1/1}
-.main-btn.pressed{animation:btnPress .18s ease-out}
-@keyframes btnPress{0%{transform:scale(1)}35%{transform:scale(.92);filter:brightness(1.12)}100%{transform:scale(1)}}
-.btn-rim{position:absolute;inset:0;border-radius:50%;pointer-events:none;
-  background:repeating-conic-gradient(rgba(255,255,255,.2) 0 1.5deg,rgba(0,0,0,.18) 1.5deg 3deg);
-  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 12px),#000 calc(100% - 11px));mask:radial-gradient(farthest-side,transparent calc(100% - 12px),#000 calc(100% - 11px))}
-.btn-face{position:absolute;inset:15px;border-radius:50%;pointer-events:none;
-  background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.1),transparent 62%);
-  box-shadow:inset 0 3px 6px rgba(0,0,0,.38),inset 0 -2px 0 rgba(255,255,255,.22),0 1px 0 rgba(255,255,255,.22),0 -1px 0 rgba(0,0,0,.25)}
-.btn-shine{position:absolute;top:11%;left:19%;width:48%;height:25%;border-radius:50%;pointer-events:none;
-  background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.5),transparent 70%);transform:rotate(-28deg);filter:blur(3px)}
-.btn-sweep{position:absolute;inset:0;border-radius:50%;pointer-events:none;
-  background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.26) 50%,transparent 58%) no-repeat;background-size:260% 100%;
-  animation:sweep 5s ease-in-out infinite}
-@keyframes sweep{0%,62%{background-position:180% 0}86%,100%{background-position:-80% 0}}
-.btn-logo{position:relative;width:50%;height:50%;pointer-events:none;color:rgba(255,255,255,.97);
-  filter:drop-shadow(0 -1px 0 rgba(255,255,255,.45)) drop-shadow(0 3px 0 rgba(0,0,0,.26)) drop-shadow(0 10px 14px rgba(0,0,0,.32))}
-
+/* Satin rim and mint face, shared by all finishes. */
+.main-btn{
+  width:min(86%,var(--tap-size));display:grid;place-items:center;overflow:hidden;
+  background:linear-gradient(150deg,var(--light),var(--key) 36%,var(--edge));
+  box-shadow:0 0 0 4px #07110fc9,0 0 32px rgba(var(--acc),calc(.21 + var(--heat,0) * .004)),inset 0 0 0 1px #ffffff35;
+  touch-action:manipulation;-webkit-touch-callout:none;
+}
+.main-btn>*{grid-area:1/1;pointer-events:none}
+.main-btn.pressed{animation:btnPress .2s ease-out}
+@keyframes btnPress{
+  0%,100%{transform:scale(1)}
+  32%{transform:scale(.944);filter:brightness(1.07)}
+  72%{transform:scale(1.009)}
+}
+.btn-rim,.btn-face,.btn-shine{position:absolute;border-radius:50%}
+.btn-rim{
+  inset:1%;
+  background:repeating-conic-gradient(#102e2b30 0deg 1deg,#ffffff30 1.4deg 2.7deg, #102e2b30 3deg);
+}
+.btn-face{
+  inset:5.5%;
+  background:radial-gradient(circle at 34% 24%,var(--light),var(--key) 48%,var(--edge) 117%);
+  box-shadow:0 0 0 2px #ffffff38,inset 0 2px 6px #0e282c66,inset 0 -1px 2px #ffffff45;
+}
+.btn-shine{
+  top:9%;left:13%;width:48%;height:28%;transform:rotate(-30deg);
+  background:radial-gradient(ellipse,#ffffff52,transparent 71%);
+}
+.btn-logo{position:relative;width:50%;height:50%;color:white;shape-rendering:geometricPrecision;
+  filter:drop-shadow(0 2px 1px #002c284d) drop-shadow(0 6px 10px #00221f40)}
+.main-btn:focus-visible{outline-offset:3px}
+.key-sample{width:72px;margin:0 auto 2px;box-shadow:none}
+.key-sample .btn-face{inset:5px}
+.key-sample .btn-rim{display:none}
+body.no-anim .main-btn,body.no-anim .aura,body.no-anim .heat-ring{animation:none}
+@media(prefers-reduced-motion:reduce){.aura,.button-stage.hot .heat-ring{animation:none}}
 .particles{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .p-fx{position:absolute;z-index:3;font-weight:900;font-size:26px;letter-spacing:-.02em;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums;
   text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 2px rgba(0,0,0,.6),0 0 16px rgba(var(--acc),.9);animation:pFly 1.5s cubic-bezier(.22,.7,.3,1) forwards;will-change:transform,opacity}
@@ -317,9 +342,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 .skin-preview.coin-pv .logo{width:44px;height:44px;filter:drop-shadow(0 0 10px currentColor)}
 .skin-preview .i{width:30px;height:30px}
 .skin-preview.fx .i{width:32px;height:32px;filter:drop-shadow(0 0 9px currentColor)}
-.skin-preview.btn-pv{position:relative}
-.skin-preview.btn-pv .logo{width:36px;height:36px;position:relative}
-.pv-ring{position:absolute;inset:13px;border-radius:50%;border:2px solid currentColor;opacity:.55;box-shadow:0 0 12px currentColor,inset 0 0 10px currentColor}
 .skin-preview.fx{background:radial-gradient(circle at 50% 40%,var(--card2),var(--bg2));color:var(--gold);box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 0 0 1px var(--line2)}
 .skin-name{font-size:13px;font-weight:800}
 .skin-sub{font-size:10px;color:var(--txt3);margin-top:-4px}
@@ -495,9 +517,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* ---------- off switches ---------- */
-body.no-anim .aura,body.no-anim .btn-sweep,body.no-anim .button-stage.hot .heat-ring,body.no-anim .daily-cell.today,body.no-anim .heat-track.full .heat-glow{animation:none}
+body.no-anim .daily-cell.today,body.no-anim .heat-track.full .heat-glow{animation:none}
 /* «уменьшить движение» в системе: выключаем только фоновые зацикленные эффекты, отклик на тап остаётся */
-@media (prefers-reduced-motion:reduce){.aura,.btn-sweep,.button-stage.hot .heat-ring,.daily-cell.today,.heat-track.full .heat-glow{animation:none}}
+@media (prefers-reduced-motion:reduce){.daily-cell.today,.heat-track.full .heat-glow{animation:none}}
 /* ---------- низкие экраны (классы c1…c3 ставит fitScreen по высоте в единицах вёрстки) ---------- */
 html.c1 #screen-play.active{padding-bottom:10px}
 html.c1 .balance-line{margin-top:2px;gap:5px}
@@ -522,8 +544,6 @@ html.c3 .disclaimer{margin-top:4px}
 .balance-main{letter-spacing:-.045em;text-shadow:0 3px 22px rgba(var(--acc),.14)}
 .balance-fiat{background:transparent;color:var(--red2);border-color:transparent}
 .heat-wrap,.tap-stats,.settings-list,.stat-grid div,.sheet-card{background:linear-gradient(145deg,rgba(255,255,255,.025),transparent 62%),var(--card);border-color:var(--line);box-shadow:inset 0 1px rgba(255,255,255,.035)}
-.button-stage{background:radial-gradient(circle,rgba(var(--acc),.18),transparent 70%)}
-.main-btn{outline:1px solid rgba(var(--acc),.35);outline-offset:5px}
 .tabbar{background:color-mix(in srgb,var(--card) 95%,transparent);gap:3px}
 .tab{border-radius:14px;transition:background .16s,color .16s}
 .tab.active{background:linear-gradient(0deg,transparent,rgba(var(--acc),.13));box-shadow:inset 0 2px var(--red)}
@@ -577,7 +597,7 @@ html.c3 .disclaimer{margin-top:4px}
 #ccDesk :is(button,summary):focus-visible{outline:2px solid #a6efd3;outline-offset:2px}
 @media(hover:hover){#ccDesk summary:hover,#ccDesk button:hover:not(:disabled){filter:brightness(1.18)}}
 
-/* AvenorClick — minted control */
+/* AvenorClick — shell */
 .wordmark{font-size:18px;font-weight:750;line-height:1.08;letter-spacing:-.055em;margin-bottom:4px}
 .wordmark span{color:var(--red)}
 .level-row{margin-bottom:3px;font-size:10px;font-variant-numeric:tabular-nums}
@@ -598,23 +618,6 @@ html.c3 .disclaimer{margin-top:4px}
 .heat-caption{position:absolute;inset:10px 49px auto 68px;margin:0;line-height:18px;color:var(--txt2);font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .heat-label{color:var(--red2);letter-spacing:.09em}
 .heat-track{height:6px;mask:repeating-linear-gradient(90deg,black 0 calc(4% - 2px),transparent calc(4% - 2px) 4%)}
-.button-stage{background:none;isolation:isolate}
-.button-stage:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(circle at center,rgba(var(--acc),.32) .7px,transparent 1.1px) center/14px 14px;mask:radial-gradient(ellipse at center,#000 22%,transparent 73%)}
-.ring-1{border:none;background:repeating-conic-gradient(rgba(var(--acc),.42) 0 .58deg,transparent .58deg 5deg);mask:radial-gradient(closest-side,transparent 95%,black 95.5% 99%,transparent 100%)}
-.heat-ring{background:conic-gradient(var(--red2) calc(var(--heat)*1%),rgba(var(--acc),.16) 0);mask:radial-gradient(closest-side,transparent calc(100% - 2.5px),black calc(100% - 2px) calc(100% - .5px),transparent)}
-#tapBtn{
-  background:conic-gradient(from 25deg,#14212666,#ffffffba 9%,transparent 12%,#020811aa 22%,#ffffffa1 38%,#00100e66 51%,transparent 67%,#ffffffcc 79%,#15222266),var(--finish);
-  outline:none;box-shadow:0 6px 0 #071013,0 12px 22px #0009,0 0 38px var(--glow),inset 0 1px 1px #fff9,inset 0 -3px 4px #0006;
-}
-#tapBtn .btn-rim{inset:1.3%;background:repeating-conic-gradient(#ffffff55 0 .7deg,#0004 .8deg 1.65deg,transparent 1.7deg 3deg);mask:radial-gradient(closest-side,transparent 95%,#000 95.3%)}
-#tapBtn .btn-face{inset:4.7%;overflow:hidden;background:radial-gradient(ellipse at 29% 18%,#ffffff23,transparent 48%),linear-gradient(150deg,#07141cd9,#030911f7 58%,#05111ede),var(--finish);box-shadow:inset 0 4px 10px #000c,inset 0 -1px 2px #fff5,0 1px 1px #fff9,0 -1px 1px #000}
-.btn-face:before{content:"";position:absolute;inset:4%;border:1px solid #ffffff24;border-radius:50%;background:repeating-radial-gradient(circle,#fff1 0 .45px,transparent .8px 4px);opacity:.55}
-#tapBtn .btn-logo{width:90%;height:90%;color:var(--red2);filter:drop-shadow(0 5px 5px #0008)}
-#tapBtn .btn-shine{opacity:.17}
-#tapBtn .btn-sweep{opacity:.38;z-index:1}
-#tapBtn.pressed{animation:mintPress .17s ease-out}
-@keyframes mintPress{35%{transform:translateY(3px) scale(.958);filter:brightness(1.23)}}
-#btnStage.hot #tapBtn{box-shadow:0 6px 0 #171409,0 0 42px #f7ac4660,inset 0 0 10px var(--gold)}
 .tap-stats{border-radius:17px;padding:13px 0;background:linear-gradient(115deg,rgba(var(--acc),.04),transparent 85%),var(--card)}
 .tap-stats small,.disclaimer,.screen-sub,.stat-grid small{color:var(--txt2)}
 .tap-stats b{font-size:17px;font-weight:650}
@@ -635,14 +638,10 @@ html.c3 .disclaimer{margin-top:4px}
 #ccDesk .ccTotals{background:radial-gradient(ellipse at 0 0,#294b41,transparent 70%),#151f29}
 #ccDesk header small{letter-spacing:.18em}
 @media(max-width:350px){.topbar{gap:8px;padding-inline:12px}.wordmark{font-size:16px}.top-actions{gap:5px}}
-@media(prefers-reduced-motion:reduce){#tapBtn.pressed,#tapBtn .btn-sweep,.aura{animation:none}}
-.no-anim #tapBtn.pressed{animation:none}
 .screen .up-row.locked{opacity:.76}
 .screen :is(.primary-btn,.promo-form button,.ghost-btn.accent):enabled{background:var(--red2);border-color:transparent;color:#0c1a17;box-shadow:none;font-weight:700;min-height:44px}
 .screen .ghost-btn.accent:enabled{color:var(--red2);background:var(--red-dim);border-color:rgba(var(--acc),.28)}
 .screen .subtab.active{box-shadow:inset 0 0 0 1px rgba(var(--acc),.24);background:var(--red-dim);color:var(--red2)}
 .hero-avatar{color:#102923}
-.screen .skin-preview.btn-pv .logo{width:44px;height:32px}
-html.c3 .ring-1{width:var(--stage-size)}
 html.c3 .heat-caption{display:none}
 @media(min-height:800px){.app .balance-line{margin-top:17px}.app .balance-main{font-size:clamp(36px,11vw,46px)}}
