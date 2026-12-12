@@ -9,7 +9,7 @@
   }, window.COINCLICK_CONFIG || {});
 
   // ---------- свежая версия ----------
-  const BUILD = '20261212p';
+  const BUILD = '20261212q';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
     .then(j => {
