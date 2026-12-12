@@ -9,7 +9,7 @@
   }, window.COINCLICK_CONFIG || {});
 
   // ---------- свежая версия ----------
-  const BUILD = '20261212n';
+  const BUILD = '20261212p';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
     .then(j => {
@@ -454,9 +454,6 @@
       p.appendChild(c);
       setTimeout(() => c.remove(), 950);
     }
-    tapBtn.classList.remove('pressed');
-    void tapBtn.offsetWidth;
-    tapBtn.classList.add('pressed');
   }
   const RAIN_AFTER = 3, RAIN_HEAT = 95;
   let hotFor = 0, rainAcc = 0;
@@ -507,13 +504,46 @@
     renderPlay();
   }
   const tapBtn = $('tapBtn');
-  tapBtn.addEventListener('pointerdown', e => { if (e.button !== 0) return; e.preventDefault(); doTap({ x: e.clientX, y: e.clientY }); });
+  const heldInputs = new Set();
+  let pressStart, releaseTimer;
+  function press(input) {
+    clearTimeout(releaseTimer);
+    heldInputs.add(input);
+    pressStart = performance.now();
+    tapBtn.classList.add('pressed');
+  }
+  function release(input) {
+    if (!heldInputs.delete(input) || heldInputs.size) return;
+    // Keep even a very short tap visible for the full downstroke.
+    releaseTimer = setTimeout(() => tapBtn.classList.remove('pressed'),
+      Math.max(0, 60 - (performance.now() - pressStart)));
+  }
+  function resetPress() {
+    clearTimeout(releaseTimer);
+    heldInputs.clear();
+    tapBtn.classList.remove('pressed');
+  }
+  window.addEventListener('blur', resetPress);
+  tapBtn.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    tapBtn.setPointerCapture(e.pointerId);
+    press(e.pointerId);
+    doTap({ x: e.clientX, y: e.clientY });
+  });
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    tapBtn.addEventListener(event, e => release(e.pointerId));
+  }
   tapBtn.addEventListener('contextmenu', e => e.preventDefault());
   tapBtn.addEventListener('keydown', e => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault();
-    if (!e.repeat) doTap();
+    if (e.repeat) return;
+    press(e.key);
+    doTap();
   });
+  tapBtn.addEventListener('keyup', e => release(e.key));
+  tapBtn.addEventListener('blur', resetPress);
   // Screen readers activate a button without a pointer event.
   tapBtn.addEventListener('click', e => { if (e.detail === 0) doTap(); });
 

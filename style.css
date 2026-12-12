@@ -126,18 +126,25 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 @keyframes spin{to{transform:rotate(360deg)}}
 /* Satin rim and mint face, shared by all finishes. */
 .main-btn{
-  width:min(86%,var(--tap-size));display:grid;place-items:center;overflow:hidden;
+  position:relative;border-radius:50%;display:grid;place-items:center;overflow:hidden;
   background:linear-gradient(150deg,var(--light),var(--key) 36%,var(--edge));
   box-shadow:0 0 0 4px #07110fc9,0 0 32px rgba(var(--acc),calc(.21 + var(--heat,0) * .004)),inset 0 0 0 1px #ffffff35;
-  touch-action:manipulation;-webkit-touch-callout:none;
+}
+#tapBtn{
+  width:min(86%,var(--tap-size));touch-action:manipulation;-webkit-touch-callout:none;
 }
 .main-btn>*{grid-area:1/1;pointer-events:none}
-.main-btn.pressed{animation:btnPress .18s ease-out}
-@keyframes btnPress{
-  0%,100%{transform:scale(1)}
-  35%{transform:scale(.92);filter:brightness(1.12)}
+/* Keep the touch target fixed while the coin moves. */
+#tapBtn .main-btn{
+  position:absolute;inset:0;pointer-events:none;
+  transition:transform 130ms cubic-bezier(.2,.8,.25,1);
 }
-.main-btn:active{filter:brightness(1.12)}
+#tapBtn.pressed .main-btn{transform:scale(.92);transition-duration:45ms}
+body.no-anim #tapBtn .main-btn{transition:none}
+@media(prefers-reduced-motion:reduce){
+  #tapBtn .main-btn{transition:none}
+  #tapBtn.pressed .main-btn{transform:scale(.98)}
+}
 .btn-rim,.btn-face,.btn-shine{position:absolute;border-radius:50%}
 .btn-rim{
   inset:1%;
@@ -154,11 +161,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-o
 }
 .btn-logo{position:relative;width:50%;height:50%;color:white;shape-rendering:geometricPrecision;
   filter:drop-shadow(0 2px 1px #002c284d) drop-shadow(0 6px 10px #00221f40)}
-.main-btn:focus-visible{outline-offset:3px}
+#tapBtn:focus-visible{outline-offset:3px}
 .key-sample{width:72px;margin:0 auto 2px;box-shadow:none}
 .key-sample .btn-face{inset:5px}
 .key-sample .btn-rim{display:none}
-body.no-anim .main-btn,body.no-anim .aura,body.no-anim .heat-ring{animation:none}
+body.no-anim .aura,body.no-anim .heat-ring{animation:none}
 @media(prefers-reduced-motion:reduce){.aura,.button-stage.hot .heat-ring{animation:none}}
 .particles{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .p-fx{position:absolute;z-index:3;font-weight:900;font-size:26px;letter-spacing:-.02em;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums;
@@ -585,7 +592,7 @@ html.c3 .disclaimer{margin-top:4px}
 #ccDesk blockquote,#ccDesk article div{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 #ccError:not(:empty){padding:12px;background:#3c222d;color:#ffc4cf;border-radius:10px;margin-bottom:12px}
 @media(max-width:600px){#ccDesk{height:var(--app-h,100dvh);border:0;border-radius:0;padding:env(safe-area-inset-top) 14px calc(18px + env(safe-area-inset-bottom))}}
-@media(prefers-reduced-motion:reduce){.tab,.main-btn,.heat-glow{animation:none!important;transition:none}}
+@media(prefers-reduced-motion:reduce){.tab,.heat-glow{animation:none!important;transition:none}}
 #ccDesk summary i{background:hsl(var(--tone) 30% 19%);color:hsl(var(--tone) 75% 82%);font-weight:700}
 #ccDesk header small{color:#8fdec0;letter-spacing:.13em}
 #ccDesk header h2{font-size:clamp(23px,6vw,29px)}
