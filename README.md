@@ -1,4 +1,4 @@
-# CoinClick — Telegram Mini App
+# AvenorClick — Telegram Mini App
 
 Кликер-прототип: тапы, Heat-множитель, апгрейды, бизнесы, престиж, магазин скинов,
 ежедневные бонусы и задания. Весь прогресс хранится в `localStorage`.

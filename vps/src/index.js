@@ -1,4 +1,4 @@
-// CoinClick VPS: один Node-процесс — API игры + вебхук бота.
+// AvenorClick VPS: один Node-процесс — API игры + вебхук бота.
 // Слушает только localhost; HTTPS и домены обслуживает Caddy (reverse_proxy).
 //
 //   POST /api/me    — вход игрока, рефералы, статистика
@@ -7,6 +7,8 @@
 //   POST /bot<WEBHOOK_SECRET> — вебхук Telegram (если задан WEBHOOK_SECRET)
 //   GET  /health    — проверка живости
 
+import { control } from './control.js';
+import { createHash } from 'node:crypto';
 import http from 'node:http';
 import { webhookCallback } from 'grammy';
 import { verifyInitData } from './verify.js';
@@ -34,9 +36,12 @@ if (!cfg.BOT_TOKEN) {
 }
 
 const db = openDb(cfg.DB_PATH);
-const bot = makeBot(cfg);
+const bot = makeBot(cfg, (user,sub) => panel.contact(user,sub));
+const panel = control(db,bot.api,new Set((env.ADMIN_IDS||'').split(',').map(id=>id.trim()).filter(Boolean)));
+const queue = setInterval(()=>panel.step().catch(()=>console.error('Delivery queue error')),250);
 
 const webhookPath = cfg.WEBHOOK_SECRET ? '/bot' + cfg.WEBHOOK_SECRET : null;
+const hookToken=createHash('sha256').update(cfg.BOT_TOKEN+':webhook').digest('hex');
 const handleUpdate = webhookPath ? webhookCallback(bot, 'http') : null;
 
 function cors(req) {
@@ -78,6 +83,7 @@ const server = http.createServer(async (req, res) => {
 
   // вебхук Telegram
   if (handleUpdate && req.method === 'POST' && url.pathname === webhookPath) {
+    if(req.headers['x-telegram-bot-api-secret-token']!==hookToken) return send(res,403,{}, {error:'forbidden'});
     return handleUpdate(req, res);
   }
 
@@ -93,7 +99,21 @@ const server = http.createServer(async (req, res) => {
   if (!auth) return send(res, 401, headers, { error: 'unauthorized' });
 
   try {
-    if (url.pathname === '/api/me') return send(res, 200, headers, me(db, cfg, auth));
+    const id=auth.user.id;
+    headers['Cache-Control']='no-store';
+    if (url.pathname === '/api/me') {
+      const profile=me(db,cfg,auth);
+      panel.contact(auth.user);
+      panel.snapshot(id,body.stats);
+      return send(res,200,headers,{...profile,admin:panel.admin(id)});
+    }
+    if (url.pathname === '/api/stats') return send(res,200,headers,{ok:panel.snapshot(id,body.stats)});
+    if (url.pathname.startsWith('/api/admin/')) {
+      if(!panel.admin(id)) return send(res,403,headers,{error:'forbidden'});
+      if(url.pathname==='/api/admin/users') return send(res,200,headers,panel.list(body));
+      if(url.pathname==='/api/admin/preview') return send(res,200,headers,panel.preview(id,body.message));
+      if(url.pathname==='/api/admin/send') return send(res,200,headers,{ok:panel.launch(id,body.id)});
+    }
     if (url.pathname === '/api/claim') return send(res, 200, headers, claim(db, auth.user.id));
     if (url.pathname === '/api/sub') return send(res, 200, headers, await isSubscribed(bot, cfg.CHANNEL_ID, auth.user.id));
   } catch (e) {
@@ -107,10 +127,10 @@ server.listen(cfg.PORT, '127.0.0.1', async () => {
   console.log(`coinclick-vps слушает 127.0.0.1:${cfg.PORT}`);
   if (webhookPath && cfg.PUBLIC_URL) {
     try {
-      await bot.api.setWebhook(cfg.PUBLIC_URL + webhookPath, { drop_pending_updates: false });
-      console.log('вебхук установлен:', cfg.PUBLIC_URL + webhookPath);
+      await bot.api.setWebhook(cfg.PUBLIC_URL + webhookPath, { drop_pending_updates: false, secret_token:hookToken });
+      console.log('Вебхук установлен');
     } catch (e) {
-      console.error('setWebhook:', e.description || e);
+      console.error('setWebhook:', e.error_code || 'failed');
     }
   } else {
     console.log('вебхук не настроен (нет WEBHOOK_SECRET/PUBLIC_URL) — бот-команды неактивны, /api/sub работает');
@@ -118,5 +138,5 @@ server.listen(cfg.PORT, '127.0.0.1', async () => {
 });
 
 for (const sig of ['SIGINT', 'SIGTERM']) {
-  process.on(sig, () => { try { db.close(); } catch {} server.close(() => process.exit(0)); });
+  process.on(sig, () => { clearInterval(queue); try { db.close(); } catch {} server.close(() => process.exit(0)); });
 }

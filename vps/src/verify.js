@@ -32,7 +32,7 @@ export async function verifyInitData(initData, botToken, maxAgeSec, nowSec = Mat
   const secret = await hmac('WebAppData', botToken);
   if (!safeEqual(hex(await hmac(secret, dataCheck)), hash.toLowerCase())) return null;
   const authDate = Number(params.get('auth_date'));
-  if (!authDate || nowSec - authDate > maxAgeSec) return null;
+  if (!Number.isSafeInteger(authDate) || authDate>nowSec+60 || nowSec - authDate > maxAgeSec) return null;
   let user;
   try { user = JSON.parse(params.get('user') || 'null'); } catch { return null; }
   if (!user || !Number.isSafeInteger(user.id) || user.id <= 0) return null;

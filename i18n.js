@@ -1,4 +1,4 @@
-/* CoinClick — переводы интерфейса.
+/* AvenorClick — переводы интерфейса.
    Исходный текст игры на русском; этот модуль переводит текст прямо на странице.
    Числа, суммы и @каналы в строках подставляются автоматически, поэтому
    «Уровень 25» и «Уровень 3» — одна строка словаря. Строки без перевода остаются на русском. */
@@ -10,7 +10,7 @@
   // [ru, en, de, fr, es, nl]
   const ROWS = [
     // ---- шапка, навигация ----
-    ['CoinClick — игра', 'CoinClick — game', 'CoinClick — Spiel', 'CoinClick — jeu', 'CoinClick — juego', 'CoinClick — spel'],
+    ['AvenorClick — игра', 'AvenorClick — game', 'AvenorClick — Spiel', 'AvenorClick — jeu', 'AvenorClick — juego', 'AvenorClick — spel'],
     ['Профиль', 'Profile', 'Profil', 'Profil', 'Perfil', 'Profiel'],
     ['Подписаться на канал', 'Subscribe to the channel', 'Kanal abonnieren', "S'abonner à la chaîne", 'Suscribirse al canal', 'Abonneren op het kanaal'],
     ['Уведомления', 'Notifications', 'Benachrichtigungen', 'Notifications', 'Notificaciones', 'Meldingen'],
@@ -47,7 +47,7 @@
     ['Портфель', 'Portfolio', 'Portfolio', 'Portefeuille', 'Cartera', 'Portefeuille'],
     ['Капитал', 'Capital', 'Kapital', 'Capital', 'Capital', 'Kapitaal'],
     ['комбо ×2', 'combo ×2', 'Kombo ×2', 'combo ×2', 'combo ×2', 'combo ×2'],
-    ['Канал CoinClick', 'CoinClick channel', 'CoinClick-Kanal', 'Chaîne CoinClick', 'Canal de CoinClick', 'CoinClick-kanaal'],
+    ['Канал AvenorClick', 'AvenorClick channel', 'AvenorClick-Kanal', 'Chaîne AvenorClick', 'Canal de AvenorClick', 'AvenorClick-kanaal'],
     ['Новости, промокоды и бонус за подписку', 'News, promo codes and a subscription bonus', 'News, Promocodes und Abo-Bonus', "Actus, codes promo et bonus d'abonnement", 'Noticias, códigos promo y bono por suscribirte', 'Nieuws, promocodes en een abonneebonus'],
     ['Новости, ивенты и промокоды', 'News, events and promo codes', 'News, Events und Promocodes', 'Actus, événements et codes promo', 'Noticias, eventos y códigos promo', 'Nieuws, events en promocodes'],
     ['Подпишись и получи +500 ¢', 'Subscribe and get +500 ¢', 'Abonnieren und +500 ¢ erhalten', 'Abonne-toi et reçois +500 ¢', 'Suscríbete y recibe +500 ¢', 'Abonneer en krijg +500 ¢'],
@@ -136,7 +136,7 @@
     ['Ссылка', 'Link', 'Link', 'Lien', 'Enlace', 'Link'],
     ['Скопируй вручную', 'Copy manually', 'Manuell kopieren', 'Copie manuellement', 'Copia manualmente', 'Handmatig kopiëren'],
     ['Ссылка скопирована', 'Link copied', 'Link kopiert', 'Lien copié', 'Enlace copiado', 'Link gekopieerd'],
-    ['Играй в CoinClick — тапай, качай бизнесы и собирай скины!', 'Play CoinClick — tap, grow businesses and collect skins!', 'Spiel CoinClick — tippe, baue Unternehmen aus und sammle Skins!', 'Joue à CoinClick — tape, développe des entreprises et collectionne des skins !', 'Juega a CoinClick: toca, haz crecer negocios y colecciona skins.', 'Speel CoinClick — tik, laat bedrijven groeien en verzamel skins!'],
+    ['Играй в AvenorClick — тапай, качай бизнесы и собирай скины!', 'Play AvenorClick — tap, grow businesses and collect skins!', 'Spiel AvenorClick — tippe, baue Unternehmen aus und sammle Skins!', 'Joue à AvenorClick — tape, développe des entreprises et collectionne des skins !', 'Juega a AvenorClick: toca, haz crecer negocios y colecciona skins.', 'Speel AvenorClick — tik, laat bedrijven groeien en verzamel skins!'],
     ['Задания', 'Tasks', 'Aufgaben', 'Missions', 'Tareas', 'Taken'],
     ['Готово к получению заданий: 2', 'Tasks ready to claim: 2', 'Aufgaben zum Abholen: 2', 'Missions à récupérer : 2', 'Tareas listas para reclamar: 2', 'Taken klaar om op te halen: 2'],
     ['Забрать', 'Claim', 'Abholen', 'Récupérer', 'Reclamar', 'Ophalen'],

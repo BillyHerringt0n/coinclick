@@ -1,4 +1,4 @@
-# CoinClick на VPS
+# AvenorClick на VPS
 
 Один Node-процесс (API игры + Telegram-бот), база **SQLite**, статика (кликер + сайты)
 за **Caddy** с авто-HTTPS. Всё на одном дешёвом VPS.
@@ -78,10 +78,8 @@ nano .env
 ```bash
 mkdir -p /var/www/coinclick /var/www/landing
 
-# кликер: всё из корня репо, кроме служебных папок
-rsync -a --delete \
-  --exclude server --exclude vps --exclude .git --exclude tools \
-  /opt/coinclick/app/ /var/www/coinclick/
+# Только файлы Mini App
+cp /opt/coinclick/app/{index.html,style.css,game.js,i18n.js,config.js,admin.js,version.json} /var/www/coinclick/
 
 # лендинг — положишь свои файлы в /var/www/landing (пока заглушка)
 echo '<h1>Landing — скоро</h1>' > /var/www/landing/index.html
@@ -129,8 +127,7 @@ curl https://game.твойдомен/health      # {"ok":true}
 ```bash
 cd /opt/coinclick/app && git pull
 cd vps && npm install --omit=dev
-rsync -a --delete --exclude server --exclude vps --exclude .git --exclude tools \
-  /opt/coinclick/app/ /var/www/coinclick/
+cp /opt/coinclick/app/{index.html,style.css,game.js,i18n.js,admin.js,version.json} /var/www/coinclick/
 # не затирай config.js с боевым apiUrl, если правил его на сервере
 systemctl restart coinclick
 systemctl reload caddy
@@ -152,3 +149,12 @@ sqlite3 /opt/coinclick/vps/data/coinclick.db ".backup '/root/coinclick-$(date +%
 - Если `CHANNEL_ID` пуст или бот не админ канала — `/api/sub` вернёт ошибку, и игра
   откатится на мягкий гейт (флаг «нажал Подписаться»).
 - Cloudflare-вариант (`server/`) остаётся в репо как альтернатива; на VPS он не нужен.
+
+## Панель AvenorClick
+
+1. Установите Node и зависимости VPS по инструкции выше. Укажите BOT_TOKEN, APP_URL, PUBLIC_URL и WEBHOOK_SECRET в vps/.env. Сам файл .env никогда не размещайте в публичном каталоге.
+2. Запустите обновлённого бота. В личном чате отправьте /id. Укажите полученный числовой идентификатор в ADMIN_IDS в vps/.env. Несколько ID разделяются запятыми. Без списка доступ закрыт. Перезапустите службу coinclick.
+3. Откройте Mini App в Telegram, затем «Профиль» → «Управление AvenorClick». Админка рассчитана на VPS API, не на старый Cloudflare Worker. По умолчанию API расположен на том же домене. Если меняли config.js отдельно, проверьте apiUrl.
+4. В списке есть игроки из users и контакты бота после /start. Снимки игровых монет приходят при открытии игры, каждые 30 секунд на активном экране и при сворачивании. До первой синхронизации отображается прочерк. Снимок передаёт клиент, его нельзя использовать как подтверждённый финансовый баланс.
+5. Подписка в личном чате через /notify или кнопку под /start, отписка через /stop. Сначала подпишитесь сами и проверьте число адресатов. Предпросмотр действует 10 минут. Отправка начинается только по отдельному подтверждению. Если сервис перезапустился во время отправки, неподтверждённое сообщение автоматически не дублируется.
+6. Тест без подключения к Telegram из каталога vps выполняется командой node --test control.test.js.

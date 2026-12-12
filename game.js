@@ -9,7 +9,7 @@
   }, window.COINCLICK_CONFIG || {});
 
   // ---------- свежая версия ----------
-  const BUILD = '20261210a';
+  const BUILD = '20261212c';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
     .then(j => {
@@ -23,7 +23,19 @@
     })
     .catch(() => {});
 
-  const SAVE_KEY = 'coinclick-save-v2';
+  const legacyKey = 'coinclick-save-v2';
+  const account = window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
+  const SAVE_KEY = account ? legacyKey + ':' + account : legacyKey;
+  // Attribute a legacy device save only once, without deleting the original.
+  if (account) {
+    try {
+      const old = localStorage.getItem(legacyKey);
+      if (old && !localStorage.getItem(legacyKey+':migrated') && !localStorage.getItem(SAVE_KEY)) {
+        localStorage.setItem(SAVE_KEY,old);
+        localStorage.setItem(legacyKey+':migrated','1');
+      }
+    } catch {}
+  }
   const CHF_PER_COIN = 0.0001;
   const OFFLINE_CAP_H = 3;
   const WITHDRAW_MIN = 5000;
@@ -406,7 +418,7 @@
     root.setProperty('--coin-hi', c[0]); root.setProperty('--coin', c[1]); root.setProperty('--coin-lo', c[2]); root.setProperty('--coin-ink', c[3]); root.setProperty('--coin-sym', c[4]);
     const bs = find('button');
     const [bg, glow] = bs.bg === 'theme' ? themeBtn(th) : BG[bs.bg];
-    const btn = $('tapBtn'); btn.style.background = bg; btn.style.setProperty('--glow', glow);
+    const btn = $('tapBtn'); btn.style.setProperty('--finish', bg); btn.style.setProperty('--glow', glow);
     effect = find('effect').id;
   }
   function applyPrefs() { document.body.classList.toggle('no-anim', !state.anim); }
@@ -714,9 +726,10 @@
   const REF_DEF = 10000, WELCOME_DEF = 5000;
   const refOn = () => !!(API && inTG && tgUser);
   let refInfo = null, refBusy = false, refLast = 0;
-  async function refApi(path) {
+  const stats = () => ({coins:state.coins,taps:state.taps,level:playerLevel()});
+  async function refApi(path, data={}) {
     const r = await fetch(API + path, {
-      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: tg.initData })
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...data, initData: tg.initData }), keepalive:true
     });
     if (!r.ok) throw new Error(path + ' ' + r.status);
     return r.json();
@@ -726,7 +739,8 @@
     if (!refOn() || refBusy || (!force && Date.now() - refLast < 15000)) return;
     refBusy = true; refLast = Date.now();
     try {
-      refInfo = await refApi('/api/me');
+      refInfo = await refApi('/api/me',{stats:stats()});
+      if(refInfo.admin && !document.getElementById('ccAdmin')) window.openControlPanel(refApi);
       state.refs = refInfo.refCount;
       if (refInfo.pending > 0) {
         const { granted } = await refApi('/api/claim');
@@ -761,11 +775,11 @@
     try { navigator.clipboard.writeText(text).then(() => toast('Ссылка скопирована'), fallback); } catch (_) { fallback(); }
   }
   function invite() {
-    const link = inviteLink(), text = tr('Играй в CoinClick — тапай, качай бизнесы и собирай скины!');
+    const link = inviteLink(), text = tr('Играй в AvenorClick — тапай, качай бизнесы и собирай скины!');
     if (!link) return toast('Приглашать друзей можно в Telegram');
     state.shares++; save(); render(true);
     if (inTG) { openLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text)); return; }
-    if (navigator.share) { navigator.share({ title: 'CoinClick', text, url: link }).catch(() => {}); return; }
+    if (navigator.share) { navigator.share({ title: 'AvenorClick', text, url: link }).catch(() => {}); return; }
     copyText(link);
   }
   $('refInvite').addEventListener('click', invite);
@@ -776,7 +790,7 @@
     if (cat === 'coins') return `<div class="skin-preview fx coin-pv" style="color:${item.pal[4]}">${logoSvg()}</div>`;
     if (cat === 'button') {
       const col = item.bg === 'theme' ? THEMES[(SKINS.interface.find(x => x.id === state.equipped.interface) || SKINS.interface[0]).theme].red2 : BG[item.bg][2];
-      return `<div class="skin-preview fx coin-pv btn-pv" style="color:${col}"><i class="pv-ring"></i>${logoSvg()}</div>`;
+      return `<div class="skin-preview fx coin-pv btn-pv" style="color:${col}"><i class="pv-ring"></i><svg class="logo" fill="currentColor"><use href="#avenor"/></svg></div>`;
     }
     if (cat === 'interface') {
       const t = THEMES[item.theme];
@@ -895,7 +909,7 @@
     else if (!state.taskDone.t1) actions.push({ label: `Забрать +${numC(t.reward)} ¢`, primary: true, fn: () => claimTask(t) });
     else actions.push({ label: 'Открыть канал', primary: true, fn: () => openLink(CFG.channelUrl) });
     actions.push({ label: 'Позже' });
-    openSheet('Канал CoinClick', body, actions, 'send');
+    openSheet('Канал AvenorClick', body, actions, 'send');
   }
   
   let subBusy = false;
@@ -1207,6 +1221,11 @@
   window.addEventListener('pagehide', () => { state.lastSeen = Date.now(); save(); });
 
   initTelegram();
+  function report() {
+    if(refInfo) refApi('/api/stats',{stats:stats()}).catch(()=>{});
+  }
+  setInterval(()=>{if(!document.hidden) report()},30000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)report()});
   syncRefs(true);
   fillAvatar($('avatarFace')); fillAvatar($('pAvatar'));
   // ---------- язык ----------
