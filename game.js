@@ -9,7 +9,7 @@
   }, window.COINCLICK_CONFIG || {});
 
   // ---------- свежая версия ----------
-  const BUILD = '20261212m';
+  const BUILD = '20261212n';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
     .then(j => {
@@ -543,6 +543,7 @@
     $('statCrit').textContent = Math.round(state.critChance * 100) + '%';
     const heat = Math.round(state.heat);
     $('heatTrack').classList.toggle('full', heat >= 100);
+    $('btnStage').classList.toggle('hot', heat >= 100);
     $('heatWrap').classList.toggle('warm', heat > 0);
     $('heatWrap').classList.toggle('hot', heat >= 100);
     $('heatMult').textContent = 'x' + heatMult().toFixed(1);
