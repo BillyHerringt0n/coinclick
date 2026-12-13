@@ -9,7 +9,7 @@
   }, window.COINCLICK_CONFIG || {});
 
   // ---------- свежая версия ----------
-  const BUILD = '20261213f';
+  const BUILD = '20261214a';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
     .then(j => {
@@ -119,8 +119,8 @@
     effect: ['Частицы при тапе', 'Что вылетает из кнопки при каждом тапе']
   };
   const ALL_SKINS = Object.values(SKINS).flat();
-  const DAILY = [1500, 2200, 2900, 3600, 4400, 5100, 5800].map(coins => coins / UNIT);
-  const TASK_REWARD = 2400 / UNIT;
+  const DAILY = [5000, 6500, 8000, 9500, 11000, 13000, 15000].map(coins => coins / UNIT);
+  const TASK_REWARD = 3500 / UNIT;
   const dailyReward = i => Math.round(DAILY[i] + perHour() * (i + 1) * 0.1);
   const PROMO = { COINCLICK: 1000, TAPTAP: 2500, HEAT: 1500 };
 
@@ -727,7 +727,7 @@
 
   // ---------- рефералы ----------
   const API = String(CFG.apiUrl || '').replace(/\/+$/, '');
-  const REF_DEF = 10000, WELCOME_DEF = 5000;
+  const REF_DEF = 100000 / UNIT, WELCOME_DEF = 50000 / UNIT;
   const refOn = () => !!(API && inTG && tgUser);
   let refInfo = null, refBusy = false, refLast = 0;
   const stats = () => ({coins:state.coins,taps:state.taps,level:playerLevel()});

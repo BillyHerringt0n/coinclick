@@ -163,8 +163,6 @@ dialog .start{font-size:16px;padding:0 12px}
  nav.visible{display:grid;gap:0;min-width:170px}
  nav button{text-align:left;padding:8px 14px;font-size:16px;color:var(--paper)}
  .actions{gap:7px}
- .menu{display:grid;width:38px;height:44px;place-items:center;border-radius:50%;margin-right:-9px}
- .menu svg{width:23px;height:23px}
  .locale{gap:3px}
  .locale strong{font-size:12px}
  .locale svg:first-child{display:none}
@@ -252,10 +250,8 @@ html[lang=ru] .lead{
 .art{display:block;pointer-events:auto}
 .more-bot{display:flex;align-items:center;justify-content:center;gap:10px;width:min(350px,90%);min-height:50px;border-radius:15px;border:1px solid #89e4bf66;color:var(--mint);font-size:16px;font-weight:700;margin:0 auto 32px}
 .more-bot:hover{background:#89e4bf12}
-.menu-bot{display:none}
 @media(max-width:720px){
  #languages{right:-55px}
- .menu-bot{display:block;color:var(--mint);font-weight:700;padding:12px 14px;border-top:1px solid var(--line)}
 }
 /* Safe areas, compact phones and landscape layouts */
 .layout{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -269,7 +265,7 @@ html[lang=ru] .lead{
  .facts span{font-size:11px}
 }
 @media(max-width:319px){
- .open-bot{display:none}
+ .open-bot{display:flex;font-size:10px;padding-inline:4px}
  .frame{width:calc(100% - 24px)}
  .more-bot,.start{font-size:13px}
 }

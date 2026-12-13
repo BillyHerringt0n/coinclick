@@ -61,8 +61,8 @@ const json = (data, status, headers) =>
 
 async function me(env, { user, startParam }) {
   const now = Math.floor(Date.now() / 1000);
-  const refReward = Number(env.REF_REWARD) || 10000;
-  const welcome = Number(env.WELCOME_BONUS) || 5000;
+  const refReward = Number(env.REF_REWARD) || 1000000;
+  const welcome = Number(env.WELCOME_BONUS) || 500000;
   const name = String(user.first_name || '').slice(0, 64);
   const uname = user.username ? String(user.username).slice(0, 32) : null;
 

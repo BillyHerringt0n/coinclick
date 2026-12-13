@@ -56,19 +56,19 @@ ok(r.status === 200 && r.body.isNew && r.body.refCount === 0 && !r.body.invited,
 ok(r.cors === ORIGIN, 'CORS разрешён для адреса мини-аппки');
 
 r = await call('/api/me', initFor(B, 'Bob', 'r' + A));
-ok(r.body.isNew && r.body.invited && r.body.pending === 5000, 'B пришёл по ссылке A: получил приветственный бонус 5000');
+ok(r.body.isNew && r.body.invited && r.body.pending === 500000, 'B пришёл по ссылке A: получил приветственный бонус 500000');
 
 r = await call('/api/me', initFor(A, 'Alice'));
-ok(r.body.refCount === 1 && r.body.pending === 10000, 'A видит 1 друга и 10000 к получению');
+ok(r.body.refCount === 1 && r.body.pending === 1000000, 'A видит 1 друга и 1000000 к получению');
 ok(r.body.friends.length === 1 && r.body.friends[0].name === 'Bob', 'A видит имя друга');
 
 r = await call('/api/claim', initFor(A, 'Alice'));
-ok(r.body.granted === 10000, 'A забрал 10000');
+ok(r.body.granted === 1000000, 'A забрал 1000000');
 r = await call('/api/claim', initFor(A, 'Alice'));
 ok(r.body.granted === 0, 'повторный claim — 0 (не выдаётся дважды)');
 
 const [c1, c2] = await Promise.all([call('/api/claim', initFor(B, 'Bob')), call('/api/claim', initFor(B, 'Bob'))]);
-ok(c1.body.granted + c2.body.granted === 5000, 'два одновременных claim у B — выдано ровно 5000');
+ok(c1.body.granted + c2.body.granted === 500000, 'два одновременных claim у B — выдано ровно 500000');
 
 r = await call('/api/me', initFor(B, 'Bob', 'r' + A));
 ok(!r.body.isNew, 'B открыл ссылку повторно — не новый');

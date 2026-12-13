@@ -23,8 +23,8 @@ const cfg = {
   PORT: Number(env.PORT) || 8787,
   DB_PATH: env.DB_PATH || './data/coinclick.db',
   AUTH_MAX_AGE: Number(env.AUTH_MAX_AGE) || 86400,
-  REF_REWARD: Number(env.REF_REWARD) || 10000,
-  WELCOME_BONUS: Number(env.WELCOME_BONUS) || 5000,
+  REF_REWARD: Number(env.REF_REWARD) || 1000000,
+  WELCOME_BONUS: Number(env.WELCOME_BONUS) || 500000,
   PUBLIC_URL: String(env.PUBLIC_URL || '').replace(/\/+$/, ''),
   WEBHOOK_SECRET: env.WEBHOOK_SECRET || '',
   APP_URL: env.APP_URL || ''
