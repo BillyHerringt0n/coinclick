@@ -9,7 +9,7 @@
   }, window.COINCLICK_CONFIG || {});
 
   // ---------- свежая версия ----------
-  const BUILD = '20261213b';
+  const BUILD = '20261213d';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
     .then(j => {
@@ -36,9 +36,11 @@
       }
     } catch {}
   }
+  const UNIT = 0.1; // Отображаемые монеты за одну внутреннюю единицу.
   const CHF_PER_COIN = 0.0001;
   const OFFLINE_CAP_H = 3;
   const WITHDRAW_MIN = 5000;
+  const FULL_HEAT_MULT = 3.5;
   const HEAT_DECAY_PER_S = 9;
   const LEVEL_BASE = 2000, LEVEL_GROWTH = 2;
   const PRESTIGE_BASE = 1e7, PRESTIGE_GROW = 5;
@@ -116,19 +118,20 @@
     effect: ['Частицы при тапе', 'Что вылетает из кнопки при каждом тапе']
   };
   const ALL_SKINS = Object.values(SKINS).flat();
-  const DAILY = [100, 200, 300, 500, 800, 1200, 2000];
+  const DAILY = [1500, 2200, 2900, 3600, 4400, 5100, 5800].map(coins => coins / UNIT);
+  const TASK_REWARD = 2400 / UNIT;
   const dailyReward = i => Math.round(DAILY[i] + perHour() * (i + 1) * 0.1);
   const PROMO = { COINCLICK: 1000, TAPTAP: 2500, HEAT: 1500 };
 
   const TASKS = [
-    { id: 't1', name: 'Подписаться на канал', icon: 'send', reward: 5000, goal: 1, prog: s => s.channelVisited ? 1 : 0, go: () => openChannel() },
-    { id: 't3', name: 'Сделать 100 тапов', icon: 'pointer', reward: 1500, goal: 100, prog: s => s.taps, go: () => go('play') },
-    { id: 't2', name: 'Заглянуть в магазин', icon: 'bag', reward: 1000, goal: 1, prog: s => s.visitedShop ? 1 : 0, go: () => go('shop') },
-    { id: 't4', name: 'Купить 5 улучшений', icon: 'trending', reward: 1200, goal: 5, prog: s => s.purchases, go: () => { go('finance'); setFinSub('tap'); } },
-    { id: 't5', name: 'Разогреть Heat до 100%', icon: 'flame', reward: 800, goal: 1, prog: s => s.heatCount, go: () => go('play') },
-    { id: 't6', name: 'Открыть первый бизнес', icon: 'landmark', reward: 2000, goal: 1, prog: s => sumVals(s.businesses), go: () => { go('finance'); setFinSub('portfolio'); } },
-    { id: 't7', name: 'Пригласить друга', icon: 'users', reward: 1000, goal: 1, prog: s => s.refs, go: () => invite() },
-    { id: 't8', name: 'Сделать 1.000 тапов', icon: 'target', reward: 5000, goal: 1000, prog: s => s.taps, go: () => go('play') }
+    { id: 't1', name: 'Подписаться на канал', icon: 'send', reward: TASK_REWARD, goal: 1, prog: s => s.channelVisited ? 1 : 0, go: () => openChannel() },
+    { id: 't3', name: 'Сделать 100 тапов', icon: 'pointer', reward: TASK_REWARD, goal: 100, prog: s => s.taps, go: () => go('play') },
+    { id: 't2', name: 'Заглянуть в магазин', icon: 'bag', reward: TASK_REWARD, goal: 1, prog: s => s.visitedShop ? 1 : 0, go: () => go('shop') },
+    { id: 't4', name: 'Купить 5 улучшений', icon: 'trending', reward: TASK_REWARD, goal: 5, prog: s => s.purchases, go: () => { go('finance'); setFinSub('tap'); } },
+    { id: 't5', name: 'Разогреть Heat до 100%', icon: 'flame', reward: TASK_REWARD, goal: 1, prog: s => s.heatCount, go: () => go('play') },
+    { id: 't6', name: 'Открыть первый бизнес', icon: 'landmark', reward: TASK_REWARD, goal: 1, prog: s => sumVals(s.businesses), go: () => { go('finance'); setFinSub('portfolio'); } },
+    { id: 't7', name: 'Пригласить друга', icon: 'users', reward: TASK_REWARD, goal: 1, prog: s => s.refs, go: () => invite() },
+    { id: 't8', name: 'Сделать 1.000 тапов', icon: 'target', reward: TASK_REWARD, goal: 1000, prog: s => s.taps, go: () => go('play') }
   ];
 
   const ACH = [
@@ -179,7 +182,7 @@
   let state = freshState();
   load();
   let screen = 'play', finSub = 'tap', shopCat = 'coins', buyMode = 'x1', effect = 'e-coins';
-  let toastTimer, rainTimer;
+  let toastTimer;
   const sigs = {};
 
   function load() {
@@ -219,7 +222,6 @@
   };
   const group = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const fmtInt = n => group(String(Math.floor(Number(n) || 0)));
-  const UNIT = 0.1;
   const ruDec = (v, d, min = 0) => {
     const [i, f = ''] = (Math.floor(v * 10 ** d + 1e-6) / 10 ** d).toFixed(d).split('.');
     let frac = f.replace(/0+$/, '');
@@ -239,8 +241,8 @@
   const invIncome = () => 1 + (state.investments.inv1 || 0) * 0.10;
   const bizBoost = lvl => Math.pow(2, BIZ_MILESTONES.filter(m => lvl >= m).length);
   const nextMilestone = lvl => BIZ_MILESTONES.find(m => lvl < m);
-  const heatBonus = () => 0.5 + (state.investments.inv2 || 0) * 0.1;
-  const heatMult = () => 1 + Math.min(state.heat, 100) / 100 * heatBonus();
+  const fullHeatMult = () => FULL_HEAT_MULT + (state.investments.inv2 || 0) * 0.1;
+  const heatMult = () => 1 + Math.min(state.heat, 100) / 100 * (fullHeatMult() - 1);
   const comboChance = () => Math.min(0.8, (state.multitouch - 1) * 0.04);
   const bizHour = b => { const l = state.businesses[b.id] || 0; return b.perHour * l * bizBoost(l); };
   const perHour = () => BUSINESSES.reduce((h, b) => h + bizHour(b), 0) * prestigeFactor() * invIncome();
@@ -409,7 +411,7 @@
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = th.ui[0];
     if (inTG) { try { tg.setHeaderColor && tg.setHeaderColor(th.ui[0]); tg.setBackgroundColor && tg.setBackgroundColor(th.ui[0]); } catch (_) {} }
     const c = find('coins').pal;
-    root.setProperty('--coin-hi', c[0]); root.setProperty('--coin', c[1]); root.setProperty('--coin-lo', c[2]); root.setProperty('--coin-ink', c[3]); root.setProperty('--coin-sym', c[4]);
+    root.setProperty('--coin-hi', c[0]); root.setProperty('--coin', c[1]); root.setProperty('--coin-sym', c[4]);
     const bs = find('button');
     $('tapBtn').dataset.finish = bs.bg;
     effect = find('effect').id;
@@ -423,7 +425,7 @@
     if (before < 100 && state.heat >= 100) {
       state.heatCount++;
       haptic('success');
-      toast('HEAT 100% — множитель ×' + (1 + heatBonus()).toFixed(1) + '!');
+      toast('HEAT 100% — множитель ×' + fullHeatMult().toFixed(1) + '!');
     }
   }
   const tickHeat = dt => { if (state.heat > 0) state.heat = Math.max(0, state.heat - HEAT_DECAY_PER_S * dt); };
@@ -454,35 +456,6 @@
       p.appendChild(c);
       setTimeout(() => c.remove(), 950);
     }
-  }
-  const RAIN_AFTER = 3, RAIN_HEAT = 95;
-  let hotFor = 0, rainAcc = 0;
-  let coinTpl = null;
-  function dropCoin() {
-    const rain = $('rain');
-    if (rain.childElementCount >= 24) return;
-    if (!coinTpl) {
-      coinTpl = el('span', 'r-coin');
-      coinTpl.innerHTML = `<span class="r-spin"><i class="r-edge e1"></i><i class="r-edge e2"></i><i class="r-edge e3"></i><span class="r-side back">${logoSvg()}</span><span class="r-side front">${logoSvg()}</span></span>`;
-    }
-    const c = coinTpl.cloneNode(true);
-    const t = 1.6 + Math.random() * 1.1;
-    c.style.left = (Math.random() * 92) + '%';
-    c.style.setProperty('--t', t.toFixed(2) + 's');
-    c.style.setProperty('--s', (0.7 + Math.random() * 0.45).toFixed(2));
-    c.style.setProperty('--f', (0.7 + Math.random() * 0.9).toFixed(2) + 's');
-    c.style.setProperty('--sway', (Math.random() * 60 - 30).toFixed(0) + 'px');
-    c.style.setProperty('--r0', (Math.random() * 40 - 20).toFixed(0) + 'deg');
-    c.style.setProperty('--r1', (Math.random() * 120 - 60).toFixed(0) + 'deg');
-    c.addEventListener('animationend', e => { if (e.target === c) c.remove(); });
-    rain.appendChild(c);
-    setTimeout(() => c.remove(), t * 1000 + 300);
-  }
-  function rainStep(dt) {
-    hotFor = state.heat >= RAIN_HEAT ? hotFor + dt : 0;
-    if (hotFor < RAIN_AFTER || !state.anim || screen !== 'play') return;
-    rainAcc += dt;
-    while (rainAcc >= 0.15) { rainAcc -= 0.15; dropCoin(); }
   }
 
   // ---------- тап ----------
@@ -578,7 +551,7 @@
     $('heatWrap').classList.toggle('hot', heat >= 100);
     $('heatMult').textContent = 'x' + heatMult().toFixed(1);
     $('heatMult').classList.toggle('hot', heat >= 100);
-    $('heatCaption').textContent = heat >= 100 ? 'перегрев! множитель ×' + (1 + heatBonus()).toFixed(1) : heat > 0 ? 'нагрев ' + heat + '%' : 'кликай, чтобы разогреться';
+    $('heatCaption').textContent = heat >= 100 ? 'перегрев! множитель ×' + fullHeatMult().toFixed(1) : heat > 0 ? 'нагрев ' + heat + '%' : 'кликай, чтобы разогреться';
     const lvl = playerLevel(), lp = Math.round(levelProgress() * 100);
     $('levelBadge').textContent = lvl;
     $('levelName').textContent = 'Уровень ' + lvl;
@@ -1234,7 +1207,6 @@
   (function heatFrame(now) {
     const dt = Math.min(0.1, (now - lastFrame) / 1000); lastFrame = now;
     tickHeat(dt);
-    rainStep(dt);
     heatShown += (state.heat - heatShown) * (1 - Math.exp(-dt * 9));
     if (Math.abs(state.heat - heatShown) < 0.05) heatShown = state.heat;
     const v = heatShown.toFixed(2);
