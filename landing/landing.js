@@ -11,7 +11,6 @@ const copy = {
   open:'Открыть бота',balance:'Игровой баланс',gain:'+0,28',multi:'×2,8',figure:'Иллюстрация игрового баланса AvenorClick',first:'Монет за первый вход',each:'Монет за задание',max:'×3,5',full:'При полном нагреве',
   reward:'К бонусам в Telegram',start:'Играть в Telegram',
   scanText:'Наведи камеру телефона на QR-код, чтобы открыть AvenorClick в Telegram.',
-  notice:'Монеты нужны только для игры. Не переводите деньги за «активацию вывода».',
   login:'Ежедневный вход',daily:'Заходи семь дней подряд и забирай награду каждые 24 часа. В таблице — базовая награда в монетах.',taskTitle:'2 400 монет за задание',tasks:'Например, сделай 100 тапов или открой первый бизнес. Награду за каждое задание можно забрать один раз в разделе «Бонусы».',day:'Д',
   questions:[
    ['Можно играть бесплатно?','Да. Открой мини-приложение через Telegram. Для тапов и улучшений не нужно вносить деньги.'],
@@ -25,7 +24,6 @@ const copy = {
   open:'Bot öffnen',balance:'Spielstand',gain:'+0,28',multi:'×2,8',figure:'Abbildung des Spielstands in AvenorClick',first:'Münzen am ersten Tag',each:'Münzen pro Aufgabe',max:'×3,5',full:'Bei voller Hitze',
   reward:'Boni in Telegram',start:'In Telegram spielen',
   scanText:'Scanne den QR-Code mit deiner Handykamera, um AvenorClick in Telegram zu öffnen.',
-  notice:'Die Münzen gelten nur im Spiel. Überweise kein Geld, um eine Auszahlung freizuschalten.',
   login:'Täglicher Bonus',daily:'Spiele sieben Tage in Folge. Alle 24 Stunden wartet eine Belohnung. Hier siehst du die Grundbeträge in Münzen.',taskTitle:'2.400 Münzen pro Aufgabe',tasks:'Tippe zum Beispiel 100 Mal oder eröffne dein erstes Unternehmen. Hol dir die Belohnung für jede Aufgabe einmal unter „Boni“.',day:'T',
   questions:[
    ['Kann ich kostenlos spielen?','Ja. Starte die Mini-App in Telegram. Für das Spielen und Upgrades ist keine Einzahlung nötig.'],
@@ -39,7 +37,6 @@ const copy = {
   open:'Apri il bot',balance:'Saldo di gioco',gain:'+0,28',multi:'×2,8',figure:'Esempio di saldo in AvenorClick',first:'Monete al primo accesso',each:'Monete per missione',max:'×3,5',full:'Con Heat al massimo',
   reward:'Vedi i bonus su Telegram',start:'Gioca su Telegram',
   scanText:'Inquadra il codice QR con la fotocamera del telefono per aprire AvenorClick su Telegram.',
-  notice:'Le monete servono solo per giocare. Non pagare mai per sbloccare un prelievo.',
   login:'Accesso giornaliero',daily:'Accedi per sette giorni di fila e ritira un premio ogni 24 ore. La tabella mostra i premi base in monete.',taskTitle:'2.400 monete per missione',tasks:'Prova a fare 100 tocchi o ad aprire la tua prima attività. Puoi ritirare il premio di ogni missione una sola volta nella sezione Bonus.',day:'G',
   questions:[
    ['Si gioca gratis?','Sì. Apri la mini app su Telegram. Non servono depositi per giocare o acquistare potenziamenti.'],
@@ -53,7 +50,6 @@ const copy = {
   open:'Ouvrir le bot',balance:'Solde du jeu',gain:'+0,28',multi:'×2,8',figure:'Exemple de solde dans AvenorClick',first:'Pièces à la première connexion',each:'Pièces par mission',max:'×3,5',full:'Quand la jauge Heat est pleine',
   reward:'Voir les bonus sur Telegram',start:'Jouer sur Telegram',
   scanText:'Scanne le code QR avec ton téléphone pour ouvrir AvenorClick sur Telegram.',
-  notice:'Les pièces servent uniquement à jouer. Ne paie jamais pour débloquer un retrait.',
   login:'Connexion quotidienne',daily:'Connecte-toi sept jours de suite et récupère une récompense toutes les 24 heures. Le tableau indique les récompenses de base en pièces.',taskTitle:'2 400 pièces par mission',tasks:'Essaie de taper 100 fois ou de lancer ta première entreprise. Récupère la récompense de chaque mission une seule fois dans la rubrique Bonus.',day:'J',
   questions:[
    ['Le jeu est-il gratuit ?','Oui. Ouvre la mini-app dans Telegram. Aucun dépôt n’est nécessaire pour jouer ou acheter des améliorations.'],
@@ -67,7 +63,6 @@ const copy = {
   open:'Open bot',balance:'Game balance',gain:'+0.28',multi:'×2.8',figure:'Illustration of the AvenorClick game balance',first:'Coins on your first day',each:'Coins per task',max:'×3.5',full:'At full Heat',
   reward:'See bonuses in Telegram',start:'Play in Telegram',
   scanText:'Scan the QR code with your phone camera to open AvenorClick in Telegram.',
-  notice:'Coins are for gameplay only. Never pay to unlock withdrawals.',
   login:'Daily check-in',daily:'Play seven days in a row and collect a reward every 24 hours. The numbers below show the base reward in coins.',taskTitle:'2,400 coins per task',tasks:'Try tapping 100 times or opening your first business. Claim each task reward once in the Bonuses tab.',day:'D',
   questions:[
    ['Is it free to play?','Yes. Open the mini app in Telegram. Playing and upgrading require no deposits.'],

@@ -71,7 +71,7 @@ details p{margin-bottom:18px}
 .days div{display:grid;gap:7px;background:#ffffff09;border-radius:10px;padding:9px 0;text-align:center;font-size:13px;font-weight:750;color:var(--mint)}
 .days small{font-size:11px;color:var(--sub);font-weight:600}
 .days div:last-child{background:#89e4bf22}
-.notice{color:var(--sub);font-size:13px;line-height:1.5;margin:22px 0 16px}
+dialog .start{margin-top:20px}
 #qrImage{width:200px;margin:20px auto}
 #qrImage svg{width:100%;height:auto;stroke:none;border-radius:12px}
 dialog .start{font-size:16px;padding:0 12px}
