@@ -9,7 +9,7 @@
   }, window.COINCLICK_CONFIG || {});
 
   // ---------- свежая версия ----------
-  const BUILD = '20261213c';
+  const BUILD = '20261213d';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
     .then(j => {
@@ -403,6 +403,7 @@
     const root = document.documentElement.style;
     const find = cat => SKINS[cat].find(x => x.id === state.equipped[cat]) || SKINS[cat][0];
     const th = THEMES[find('interface').theme];
+    document.documentElement.toggleAttribute('data-mint', th === THEMES.mint);
     root.setProperty('--acc', th.acc); root.setProperty('--red', th.red); root.setProperty('--red2', th.red2);
     root.setProperty('--red3', th.red3); root.setProperty('--red4', th.red4);
     UI_VARS.forEach((v, i) => root.setProperty(v, th.ui[i]));
@@ -412,7 +413,7 @@
     root.setProperty('--coin-hi', c[0]); root.setProperty('--coin', c[1]); root.setProperty('--coin-lo', c[2]); root.setProperty('--coin-ink', c[3]); root.setProperty('--coin-sym', c[4]);
     const bs = find('button');
     $('tapBtn').dataset.finish = bs.bg;
-    $('tapBtn').classList.toggle('smoky', bs.bg === 'theme' && th === THEMES.mint);
+    $('tapBtn').querySelector('.main-btn').innerHTML = keyFace('play');
     effect = find('effect').id;
   }
   function applyPrefs() { document.body.classList.toggle('no-anim', !state.anim); }
@@ -432,15 +433,18 @@
   // ---------- эффекты ----------
   function spawnTapFx(kind, gain, pt) {
     const p = $('particles');
+    const oldest = p.querySelectorAll('.p-fx');
+    if (oldest.length >= 2) oldest[0].remove();
     const r = p.getBoundingClientRect();
-    const side = pt ? (pt.x - r.left < r.width / 2 ? 1 : -1) : (Math.random() < 0.5 ? -1 : 1);
+    const side = p.lastSide ? -p.lastSide : pt ? (pt.x - r.left < r.width / 2 ? 1 : -1) : (Math.random() < 0.5 ? -1 : 1);
+    p.lastSide = side;
     const cx = p.offsetWidth / 2, cy = p.offsetHeight / 2;
-    const x = cx + side * (18 + Math.random() * 42), y = cy - 30 - Math.random() * 34;
+    const x = cx + side * cx * .43, y = cy * .79;
     const txt = el('span', 'p-fx' + (kind ? ' ' + kind : ''));
     txt.textContent = (kind === 'crit' ? 'КРИТ +' : kind === 'double' ? '×2 +' : '+') + numC(gain);
     txt.style.left = x + 'px'; txt.style.top = y + 'px';
     txt.style.setProperty('--dx', (side * (6 + Math.random() * 14)) + 'px');
-    txt.style.setProperty('--dy', (-58 - Math.random() * 22) + 'px');
+    txt.style.setProperty('--dy', -cy * .34 + 'px');
     p.appendChild(txt);
     txt.addEventListener('animationend', () => txt.remove());
     setTimeout(() => txt.remove(), 1700);
@@ -578,13 +582,11 @@
     $('statPerHour').textContent = numC(perHour());
     $('statCrit').textContent = Math.round(state.critChance * 100) + '%';
     const heat = Math.round(state.heat);
-    $('heatTrack').classList.toggle('full', heat >= 100);
     $('btnStage').classList.toggle('hot', heat >= 100);
     $('heatWrap').classList.toggle('warm', heat > 0);
     $('heatWrap').classList.toggle('hot', heat >= 100);
     $('heatMult').textContent = '×' + heatMult().toFixed(1).replace('.', ',');
     $('heatMult').classList.toggle('hot', heat >= 100);
-    $('heatCaption').textContent = heat >= 100 ? 'перегрев! множитель ×' + (1 + heatBonus()).toFixed(1) : heat > 0 ? 'нагрев ' + heat + '%' : 'кликай, чтобы разогреться';
     const lvl = playerLevel(), lp = Math.round(levelProgress() * 100);
     $('levelBadge').textContent = lvl;
     $('levelName').textContent = 'Уровень ' + lvl;
@@ -822,11 +824,28 @@
   $('refCopy').addEventListener('click', () => { const l = inviteLink(); if (l) copyText(l); else toast('Приглашать друзей можно в Telegram'); });
 
   // ---------- рендер: магазин ----------
+  // A separate paint server per instance lets each preview inherit its own finish.
+  function keyFace(id) {
+    return `<span class="btn-face"></span>
+      <svg class="mint-mark" viewBox="-53 -53 106 106" aria-hidden="true">
+        <defs>
+          <linearGradient id="tone-${id}" gradientUnits="userSpaceOnUse" x1="-12" y1="-44" x2="9" y2="44">
+            <stop style="stop-color:var(--tone-hi)"/><stop offset=".52" style="stop-color:var(--tone)"/>
+            <stop offset="1" style="stop-color:var(--tone-lo)"/>
+          </linearGradient>
+        </defs>
+        <g transform="translate(2.24 -1.49)">
+          <use href="#mintStamp" y="1.2" stroke="var(--tone-edge)"/>
+          <use href="#mintStamp" y="-.5" stroke="var(--tone-hi)"/>
+          <use href="#mintStamp" stroke="url(#tone-${id})"/>
+        </g>
+      </svg>`;
+  }
   function previewHTML(cat, item) {
     if (cat === 'coins') return `<div class="skin-preview fx coin-pv" style="color:${item.pal[4]}">${logoSvg()}</div>`;
     if (cat === 'button') {
       return `<div class="main-btn tap-key key-sample" data-finish="${item.bg}" aria-hidden="true">
-        <span class="btn-rim"></span><span class="btn-face"></span><svg class="btn-logo"><use href="#logo"/></svg>
+        ${keyFace(item.id)}
       </div>`;
     }
     if (cat === 'interface') {
@@ -1236,6 +1255,13 @@
     passiveTick(false); trackDay(); checkAchievements(); render(false);
   }, 250);
   setInterval(save, 5000);
+  const ticks = Array.from({length: 72}, (_, i) => {
+    const tick = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    tick.setAttribute('d', 'M0 -147v9');
+    tick.setAttribute('transform', 'rotate(' + i * 5 + ')');
+    $('heatDial').appendChild(tick);
+    return tick;
+  });
   let heatShown = state.heat, lastFrame = performance.now();
   (function heatFrame(now) {
     const dt = Math.min(0.1, (now - lastFrame) / 1000); lastFrame = now;
@@ -1243,11 +1269,10 @@
     rainStep(dt);
     heatShown += (state.heat - heatShown) * (1 - Math.exp(-dt * 9));
     if (Math.abs(state.heat - heatShown) < 0.05) heatShown = state.heat;
-    const v = heatShown.toFixed(2);
-    if (v !== heatFrame.last) {
-      heatFrame.last = v;
-      $('heatFill').style.width = v + '%';
-      $('btnStage').style.setProperty('--heat', v);
+    const lit = Math.round(heatShown * ticks.length / 100);
+    if (lit !== heatFrame.last) {
+      ticks.forEach((tick, i) => tick.classList.toggle('lit', i < lit));
+      heatFrame.last = lit;
     }
     requestAnimationFrame(heatFrame);
   })(lastFrame);

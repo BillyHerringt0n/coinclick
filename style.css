@@ -784,18 +784,19 @@ html.c3 .heat-caption{display:none}
 #screen-play .stage{justify-content:space-evenly;align-items:center}
 #screen-play .button-stage{order:-1;height:calc(var(--stage-size) - 12px);width:min(100%,calc(var(--stage-size) - 12px));background:radial-gradient(closest-side,rgba(var(--acc),.08),transparent)}
 #btnStage .aura,#btnStage .ring,#heatTrack,#heatCaption{display:none}
-#btnStage .dial{
-  width:94%;aspect-ratio:1;border-radius:50%;pointer-events:none;
-  background:conic-gradient(var(--red) calc(var(--heat)*1%),var(--line2) 0);
-  mask:repeating-conic-gradient(from -.56deg,#000 0 1.12deg,transparent 1.12deg 3.6deg),radial-gradient(closest-side,transparent 92%,#000 92.5%);
-  mask-composite:intersect;
-}
+#btnStage .dial{width:94%;aspect-ratio:1;pointer-events:none;fill:none;stroke:var(--line2);stroke-width:3.6;stroke-linecap:round;shape-rendering:geometricPrecision}
+.dial .lit{stroke:var(--red)}
 #btnStage #tapBtn{width:76.5%}
-.mint-mark{display:none}
-#tapBtn.smoky .main-btn{background:linear-gradient(165deg,#53615f,#333a46 52%,#242b33);box-shadow:none}
-#tapBtn.smoky .btn-face{inset:.75%;background:radial-gradient(circle farthest-side at 35% 10%,#262b35,#0e1015);box-shadow:none}
-#tapBtn.smoky :is(.btn-logo,.btn-rim,.btn-shine){display:none}
-#tapBtn.smoky .mint-mark{display:block;width:50%;position:relative;z-index:1;filter:drop-shadow(0 1px 1px #030807bb)}
+.tap-key{--tone-hi:var(--red2);--tone:var(--red);--tone-lo:var(--red3);--tone-edge:var(--red4)}
+:root[data-mint] .tap-key[data-finish="theme"]{--tone-hi:#93cebb;--tone:#75b59f;--tone-lo:#598f82;--tone-edge:#355b53}
+.tap-key[data-finish="obsidian"]{--tone-hi:#e0e6f0;--tone:#a8b6ca;--tone-lo:#748299;--tone-edge:#414e65}
+.tap-key[data-finish="gold"]{--tone-hi:#ffe7aa;--tone:#e8bc66;--tone-lo:#b67d35;--tone-edge:#754a25}
+.tap-key[data-finish="azure"]{--tone-hi:#b6defb;--tone:#73b5f3;--tone-lo:#477ac3;--tone-edge:#274977}
+.main-btn{background:linear-gradient(165deg,color-mix(in srgb,var(--tone) 35%,#40454c),#333a46 52%,#242b33);box-shadow:none}
+.main-btn .btn-face{inset:max(1px,.75%);background:radial-gradient(circle farthest-side at 35% 10%,#262b35,#0e1015);box-shadow:none}
+.mint-mark{display:block;width:50%;position:relative;z-index:1;filter:drop-shadow(0 1px 1px #030807bb)}
+#heatWrap .heat-mult{box-shadow:none}
+#particles .p-fx{font-size:18px;font-weight:650;animation-duration:.65s;text-shadow:0 1px 3px #08090d}
 #heatWrap{margin:4px 0 12px;padding:0;width:auto}
 #heatWrap .heat-head{justify-content:center;gap:8px;margin:0}
 #heatWrap .heat-label,#heatWrap .heat-mult{font-size:15px;letter-spacing:0;font-weight:600;color:var(--red2);background:none;padding:0;text-transform:none}
