@@ -9,7 +9,7 @@
   }, window.COINCLICK_CONFIG || {});
 
   // ---------- свежая версия ----------
-  const BUILD = '20261213d';
+  const BUILD = '20261213e';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
     .then(j => {
@@ -41,6 +41,7 @@
   const OFFLINE_CAP_H = 3;
   const WITHDRAW_MIN = 5000;
   const FULL_HEAT_MULT = 3.5;
+  const HEAT_PER_TAP = 4;
   const HEAT_DECAY_PER_S = 9;
   const LEVEL_BASE = 2000, LEVEL_GROWTH = 2;
   const PRESTIGE_BASE = 1e7, PRESTIGE_GROW = 5;
@@ -470,7 +471,7 @@
     const gain = Math.max(1, Math.round(perTap() * (crit ? 7 : dbl ? 2 : 1) * heatMult() * 10) / 10);
     earn(gain); state.taps++;
     if (crit) state.crits++;
-    addHeat(8);
+    addHeat(HEAT_PER_TAP);
     spawnTapFx(crit ? 'crit' : dbl ? 'double' : '', gain, pt);
     haptic(crit ? 'crit' : 'tap');
     tickSound(crit ? 760 : dbl ? 640 : 480 + Math.random() * 60);
