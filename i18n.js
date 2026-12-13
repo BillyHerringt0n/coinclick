@@ -27,6 +27,7 @@
     ['нагрев 75%', 'heat 75%', 'Hitze 75%', 'chaleur 75%', 'calor 75%', 'hitte 75%'],
     ['перегрев! множитель ×1.5', 'overheat! multiplier ×1.5', 'Überhitzung! Multiplikator ×1.5', 'surchauffe ! multiplicateur ×1.5', '¡sobrecalentado! multiplicador ×1.5', 'oververhit! vermenigvuldiger ×1.5'],
     ['HEAT 100% — множитель ×1.5!', 'HEAT 100% — multiplier ×1.5!', 'HEAT 100% — Multiplikator ×1.5!', 'HEAT 100% — multiplicateur ×1.5 !', 'HEAT 100% — ¡multiplicador ×1.5!', 'HEAT 100% — vermenigvuldiger ×1.5!'],
+    ['Разогрев', 'Heat', 'Hitze', 'Chaleur', 'Calor', 'Hitte'],
     ['за тап', 'per tap', 'pro Tipp', 'par tap', 'por toque', 'per tik'],
     ['в час', 'per hour', 'pro Stunde', 'par heure', 'por hora', 'per uur'],
     ['крит', 'crit', 'Krit', 'crit', 'crítico', 'crit'],

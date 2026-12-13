@@ -9,7 +9,7 @@
   }, window.COINCLICK_CONFIG || {});
 
   // ---------- свежая версия ----------
-  const BUILD = '20261213b';
+  const BUILD = '20261213c';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
     .then(j => {
@@ -412,6 +412,7 @@
     root.setProperty('--coin-hi', c[0]); root.setProperty('--coin', c[1]); root.setProperty('--coin-lo', c[2]); root.setProperty('--coin-ink', c[3]); root.setProperty('--coin-sym', c[4]);
     const bs = find('button');
     $('tapBtn').dataset.finish = bs.bg;
+    $('tapBtn').classList.toggle('smoky', bs.bg === 'theme' && th === THEMES.mint);
     effect = find('effect').id;
   }
   function applyPrefs() { document.body.classList.toggle('no-anim', !state.anim); }
@@ -564,8 +565,13 @@
   // ---------- рендер: игра ----------
   function renderPlay() {
     const balTxt = fmtC(state.coins), balEl = $('balanceMain');
-    balEl.textContent = balTxt;
-    balEl.parentElement.style.fontSize = Math.min(40, Math.floor(520 / (balTxt.length + 2.5))) + 'px';
+    if (balEl.textContent !== balTxt) {
+      const parts = balTxt.split(',');
+      const decimals = document.createElement('span');
+      decimals.textContent = parts.length > 1 ? ',' + parts[1] : '';
+      balEl.replaceChildren(parts[0], decimals);
+      balEl.parentElement.style.fontSize = Math.min(40, Math.floor(392 / (balTxt.length + 1))) + 'px';
+    }
     document.querySelectorAll('.js-bal').forEach(e => { e.textContent = numC(state.coins); });
     $('balanceFiat').textContent = fmtCHF(state.coins);
     $('statPerTap').textContent = '+' + numC(Math.max(1, Math.round(perTap() * 10) / 10));
@@ -576,7 +582,7 @@
     $('btnStage').classList.toggle('hot', heat >= 100);
     $('heatWrap').classList.toggle('warm', heat > 0);
     $('heatWrap').classList.toggle('hot', heat >= 100);
-    $('heatMult').textContent = 'x' + heatMult().toFixed(1);
+    $('heatMult').textContent = '×' + heatMult().toFixed(1).replace('.', ',');
     $('heatMult').classList.toggle('hot', heat >= 100);
     $('heatCaption').textContent = heat >= 100 ? 'перегрев! множитель ×' + (1 + heatBonus()).toFixed(1) : heat > 0 ? 'нагрев ' + heat + '%' : 'кликай, чтобы разогреться';
     const lvl = playerLevel(), lp = Math.round(levelProgress() * 100);
@@ -587,7 +593,7 @@
     $('avatarRing').style.background = `conic-gradient(var(--red) 0 ${lp}%, var(--line2) ${lp}% 100%)`;
     const can = state.coins >= WITHDRAW_MIN;
     $('withdrawBtn').classList.toggle('locked', !can);
-    $('withdrawLabel').textContent = can ? 'Вывести средства' : 'Нужно ' + numC(WITHDRAW_MIN) + ' ¢';
+    $('withdrawLabel').textContent = can ? 'Вывести' : 'Нужно ' + numC(WITHDRAW_MIN) + ' ¢';
     const n = notices();
     $('bellDot').classList.toggle('on', n.length > 0);
     $('channelDot').classList.toggle('on', !state.taskDone.t1);
