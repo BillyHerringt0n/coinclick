@@ -1158,7 +1158,7 @@
       
     const body = '<div class="wd-chip" style="margin-bottom:10px"><span class="wd-badge" style="--bc:var(--red3)">' + ic('landmark') + '</span><b>' + numC(internal) + ' ¢ · ' + fmtCHF(internal) + '</b></div>'
       + (r ? '<div class="wd-chip">' + chipBadge + '<div class="wd-rbody"><b style="display:block;font-size:13.5px">' + esc(r.name) + '</b><span style="display:block;font-size:11.5px;color:var(--txt3)">' + sub + '</span></div></div>' : '')
-      + '<p>Чтобы активировать вывод, нужно сделать первую инвестицию в проект. Свяжитесь с менеджером — он поможет пройти процесс инвестирования. После этого вывод станет доступен.</p>';
+      + '<p>Для оформления заявки на вывод свяжитесь с менеджером. Он уточнит реквизиты и статус заявки.</p>';
       
     openSheet('Активируйте вывод средств', body,
       [{ label: 'Написать менеджеру', primary: true, fn: openManager },
